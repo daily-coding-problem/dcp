@@ -50,9 +50,17 @@ A second command tests the rules one by one: who gets which problem, solutions, 
 docker compose run --build --rm behavior
 ```
 
-A test marked `KNOWN BUG` describes a rule the system breaks today, and does not fail the run. The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
+A test marked `KNOWN BUG` describes a rule the Java services break, and does not fail the run. The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
 
 After changing a service, run `docker compose up --build -d` first so the tests use your change.
+
+A [new TypeScript server](apps/server) is ready to replace the four services, but the commands above still start the services. To use the new server instead, add the same two files to any of them:
+
+```sh
+docker compose -f compose.yaml -f compose.typescript.yaml up --build
+```
+
+It keeps the rules the Java services break, so against it a `KNOWN BUG` test must pass.
 
 Each part also has its own tests. The maintainers run all of them with [Bellows](https://github.com/cinderwood-labs/bellows), a local check runner, and [Flox](https://flox.dev), which provides the tools. Commit first, then run:
 
@@ -65,6 +73,7 @@ bellows verify --repository daily-coding-problem/dcp --base origin/main --profil
 | Folder | What it does |
 | :--- | :--- |
 | [`apps/web`](apps/web) | The website: curriculum, sample problem and sign-up (Next.js) |
+| [`apps/server`](apps/server) | The new server that does the work of the four services below (TypeScript) |
 | [`services/api`](services/api) | Subscribers, problems, study plans and the daily job (Spring Boot) |
 | [`services/mail`](services/mail) | Chooses what an email says and sends it (Spring Boot) |
 | [`services/email`](services/email) | Turns a problem into a finished HTML email (Express, React) |

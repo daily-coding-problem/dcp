@@ -1,0 +1,44 @@
+# Runs the TypeScript server (apps/server) in place of the four Java and Express services. Its database is its own.
+#   docker compose -f compose.yaml -f compose.typescript.yaml up --build
+# The journey and behavior tests run against it with the same two files.
+name: dcp-typescript
+
+services:
+  api:
+    build: !override { context: apps/server }
+    environment: !override
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: dcp
+      DB_USERNAME: dcp
+      DB_PASSWORD: local-only
+      DCP_SERVICE_TOKEN: local-only-token
+      # In any other environment the server sends every email to one fixed address instead of the subscriber.
+      ENVIRONMENT: production
+      PUBLIC_URL: http://localhost:${API_PORT:-8080}
+      RESEND_API_KEY: local-only
+      DEFAULT_FROM_MAIL_ID: Daily Coding Problem <daily@dcp.test>
+      AI_PROVIDER: openai
+      OPENAI_API_KEY: local-only
+      NODE_EXTRA_CA_CERTS: /certs/ca.pem
+    depends_on:
+      standins: { condition: service_started }
+
+  web:
+    environment: { MAIL_SERVICE: "http://api:8080" }
+    depends_on: !override
+      certs: { condition: service_completed_successfully }
+      api: { condition: service_started }
+
+  journey:
+    environment: { MAIL: "http://api:8080", CHATGPT: "http://api:8080" }
+    depends_on: !override [web, api, inbox]
+
+  behavior:
+    # This server has none of the known bugs, so here each of those tests must pass.
+    environment: { KNOWN_BUGS: fixed }
+    depends_on: !override [api, inbox, standins]
+
+  mail: { profiles: [java] }
+  chatgpt: { profiles: [java] }
+  email: { profiles: [java] }
