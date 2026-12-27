@@ -1,9 +1,8 @@
-// Runs the website and the services behind it on 127.0.0.1, photographs its pages and draws the banner.
+// Runs the website and the server behind it on 127.0.0.1, photographs its pages and draws the banner.
 const fs = require('fs');
 const net = require('net');
 const os = require('os');
 const path = require('path');
-const crypto = require('crypto');
 const { execFileSync, spawn } = require('child_process');
 const { pathToFileURL } = require('url');
 const puppeteer = require('puppeteer-core');
@@ -11,17 +10,14 @@ const puppeteer = require('puppeteer-core');
 const root = path.join(__dirname, '../..');
 const repository = path.join(root, '../..');
 const out = path.join(__dirname, 'out');
-const sibling = (variable, name) => path.resolve(process.env[variable] || path.join(repository, name));
-const database = sibling('DATABASE_DIR', 'database');
-const api = sibling('API_SERVICE_DIR', 'services/api');
-const mail = sibling('MAIL_SERVICE_DIR', 'services/mail');
-const email = sibling('EMAIL_SERVICE_DIR', 'services/email');
+const database = path.join(repository, 'database');
+const server = path.join(repository, 'apps/server');
 const HOST = '127.0.0.1';
 // The window's inner width in CSS pixels: narrow enough to read at README size, wide enough for the desktop layout.
 const PAGE = { width: 960, height: Math.round(584 * 960 / 1072), scale: 1072 / 960 };
 
-// The services get only these from the shell, so a developer's database or keys never reach them.
-const env = Object.fromEntries(['PATH', 'HOME', 'JAVA_HOME', 'TMPDIR'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
+// The programs get only these from the shell, so a developer's database or keys never reach them.
+const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR'].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
 // Without a valid locale, PostgreSQL on macOS refuses to start.
 env.LC_ALL = 'C';
 
@@ -41,7 +37,7 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 let cleaning;
 // Every caller shares one cleanup, so a second Ctrl-C waits for the first instead of cutting it short.
 const cleanUp = () => cleaning ??= (async () => {
-  console.log('Stopping the services and deleting the temporary folder');
+  console.log('Stopping the programs and deleting the temporary folder');
   // PostgreSQL stops at once on SIGINT. On SIGTERM it waits for its clients to leave.
   for (const { child } of running) child.kill('SIGINT');
   // A program that still runs could write into the folder again, so all of them end before it is deleted.
@@ -101,26 +97,20 @@ async function waitUntil(isReady, what) {
 const listening = (port) => waitUntil(() => new Promise((resolve) => {
   const socket = net.connect(port, HOST, () => { socket.destroy(); resolve(true); });
   socket.on('error', () => resolve(false));
-}), `The service on port ${port}`);
+}), `The program on port ${port}`);
 
-async function jar(dir) {
-  await run('mvn', ['-B', '-q', '-ntp', 'clean', 'package', '-DskipTests'], { cwd: dir, env, stdio: 'inherit' });
-  const name = fs.readdirSync(path.join(dir, 'target')).find((f) => f.endsWith('.jar'));
-  return path.join(dir, 'target', name);
-}
-
-// The website is installed, built and served with the Node and pnpm its own checks use.
+// The website and the server are installed and built with the Node and pnpm their own checks use.
 const inFlox = (...command) => ['flox', ['activate', '-d', repository, '--', ...command]];
 
 // Built from a copy of the tracked files, so no .env file of the developer's is read and none of their build output is replaced.
-async function buildSite(dir, siteEnv) {
-  for (const file of execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0')) {
+async function build(source, dir, buildEnv) {
+  for (const file of execFileSync('git', ['ls-files', '-z'], { cwd: source, encoding: 'utf8' }).split('\0')) {
     if (!file || file.startsWith('brand/')) continue;
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-    fs.copyFileSync(path.join(root, file), path.join(dir, file));
+    fs.copyFileSync(path.join(source, file), path.join(dir, file));
   }
   await run(...inFlox('pnpm', 'install', '--frozen-lockfile', '--silent'), { cwd: dir, env, stdio: 'inherit' });
-  await run(...inFlox('pnpm', 'build'), { cwd: dir, env: siteEnv, stdio: 'inherit' });
+  await run(...inFlox('pnpm', 'build'), { cwd: dir, env: buildEnv, stdio: 'inherit' });
 }
 
 // CHROME names the browser; otherwise the headless shell Playwright installed is used.
@@ -343,23 +333,20 @@ async function draw(browser, { still, views }, address) {
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const [dbPort, apiPort, emailPort, mailPort, sitePort] = [await freePort(), await freePort(), await freePort(), await freePort(), await freePort()];
+  const [dbPort, apiPort, sitePort] = [await freePort(), await freePort(), await freePort()];
   for (const signal of SIGNALS) process.on(signal, interrupted);
   work = fs.mkdtempSync(path.join(os.tmpdir(), 'banner-'));
   const data = path.join(work, 'data');
   const pg = { ...env, PGHOST: HOST, PGPORT: String(dbPort), PGUSER: 'banner', PGDATABASE: 'banner' };
   const site = `http://${HOST}:${sitePort}`;
-  // Made up for this run only.
-  const serviceEnv = { ...env, DCP_SERVICE_TOKEN: crypto.randomBytes(32).toString('hex') };
   const siteEnv = {
     ...env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1',
-    API_SERVICE: `http://${HOST}:${apiPort}`, MAIL_SERVICE: `http://${HOST}:${mailPort}`, ZEROBOUNCE_API_KEY: 'none',
+    API_SERVICE: `http://${HOST}:${apiPort}`, ZEROBOUNCE_API_KEY: 'none',
     NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:1', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'none',
   };
   try {
-    const apiJar = await jar(api);
-    const mailJar = await jar(mail);
-    await buildSite(path.join(work, 'site'), siteEnv);
+    await build(server, path.join(work, 'server'), env);
+    await build(root, path.join(work, 'site'), siteEnv);
 
     await run('initdb', ['-D', data, '-U', 'banner', '--auth=trust', '--locale=C', '-E', 'UTF8'], { env, stdio: 'ignore' });
     // Started without pg_ctl, which would put it in its own session, out of Ctrl-C's reach.
@@ -372,20 +359,13 @@ async function draw(browser, { still, views }, address) {
       execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', '-f', file], { env: pg, stdio: ['ignore', 'ignore', 'inherit'] });
     }
 
-    const db = { DB_HOST: HOST, DB_PORT: String(dbPort), DB_NAME: 'banner', DB_USERNAME: 'banner', DB_PASSWORD: 'banner' };
-    // Tomcat does not delete its own temporary folder when it stops, so it goes in the one deleted here.
-    const java = [`-Djava.io.tmpdir=${work}`, '-jar'];
-    start('api-service', 'java', [...java, apiJar, `--server.address=${HOST}`],
-      { env: { ...serviceEnv, ...db, PORT: String(apiPort), MAIL_SERVICE_URL: `http://${HOST}:${mailPort}` } });
-    // The email-service's server.js takes no address and would listen on every one.
-    start('email-service', process.execPath, ['-e',
-      `require('@babel/register')({presets:['@babel/preset-env','@babel/preset-react']});require('./src/app').listen(${emailPort},'${HOST}')`],
-    { cwd: email, env: serviceEnv });
-    // The key only has to exist for the service to start. Nothing here sends mail.
-    start('mail-service', 'java', [...java, mailJar, `--server.address=${HOST}`], {
+    start('server', process.execPath, ['dist/src/main.js'], {
+      cwd: path.join(work, 'server'),
       env: {
-        ...serviceEnv, ...db, PORT: String(mailPort), RESEND_API_KEY: 'none',
-        API_SERVICE_URL: `http://${HOST}:${apiPort}`, EMAIL_SERVICE_URL: `http://${HOST}:${emailPort}`,
+        ...env, HOST, PORT: String(apiPort),
+        DB_HOST: HOST, DB_PORT: String(dbPort), DB_NAME: 'banner', DB_USERNAME: 'banner', DB_PASSWORD: 'banner',
+        // Both only have to exist for the server to start. Nothing here sends mail.
+        RESEND_API_KEY: 'none', DEFAULT_TO_MAIL_ID: 'none', AI_PROVIDER: 'fake',
       },
     });
     const node = execFileSync(...inFlox('node', '-p', 'process.execPath'), { env, encoding: 'utf8' }).trim();
@@ -393,12 +373,12 @@ async function draw(browser, { still, views }, address) {
       cwd: path.join(work, 'site'),
       env: { ...siteEnv, NODE_OPTIONS: `--require ${JSON.stringify(path.join(__dirname, 'zerobounce-stand-in.js'))}` },
     });
-    await Promise.all([apiPort, emailPort, mailPort, sitePort].map(listening));
+    await Promise.all([apiPort, sitePort].map(listening));
 
     const pids = running.map((program) => program.child.pid).join(',');
     const listeners = execFileSync('lsof', ['-nP', '-a', '-p', pids, '-iTCP', '-sTCP:LISTEN'], { encoding: 'utf8' }).trim();
     console.log(listeners);
-    if (listeners.split('\n').slice(1).some((line) => !line.includes(`TCP ${HOST}:`))) throw new Error('A service listens beyond 127.0.0.1');
+    if (listeners.split('\n').slice(1).some((line) => !line.includes(`TCP ${HOST}:`))) throw new Error('A program listens beyond 127.0.0.1');
 
     const subscribers = () => Number(execFileSync('psql', ['-tA', '-c', 'SELECT count(*) FROM users'], { env: pg, encoding: 'utf8' }));
     launch = puppeteer.launch({

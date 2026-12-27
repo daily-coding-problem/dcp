@@ -1,5 +1,4 @@
--- Sample problems for the banner run, loaded after database/init.sql. The statements and hints are our own wording.
--- The api-service returns topics, companies and hints from these columns. A problem's email does not draw them, so neither does the banner.
+-- The problems of the local system, loaded after database/init.sql. The statements and hints are our own wording.
 
 INSERT INTO leetcode.problems (question_id, title, slug, difficulty, topics, companies, hints, link, solution, content) VALUES
 (1, 'Two Sum', 'two-sum', 'Easy',

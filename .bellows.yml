@@ -26,23 +26,6 @@ profiles:
         # Compiles the server and tests it against a throwaway PostgreSQL.
         argv: [bash, scripts/in.sh, apps/server, pnpm, test]
         needs: [server-install]
-      api-build:
-        argv: [bash, scripts/in.sh, services/api, mvn, -B, -DskipTests, clean, package]
-      api-test:
-        argv: [bash, scripts/in.sh, services/api, bash, scripts/with-postgres.sh, -f, ../../database/init.sql, mvn, -B, test, -Dspring.profiles.active=test]
-        needs: [api-build]
-      mail-build:
-        argv: [bash, scripts/in.sh, services/mail, mvn, -B, clean, package]
-      chatgpt-build:
-        argv: [bash, scripts/in.sh, services/chatgpt, mvn, -B, -DskipTests, clean, package]
-      chatgpt-test:
-        argv: [bash, scripts/in.sh, services/chatgpt, mvn, -B, test, -Dspring.profiles.active=test]
-        needs: [chatgpt-build]
-      email-install:
-        argv: [bash, scripts/in.sh, services/email, pnpm, install, --frozen-lockfile]
-      email-test:
-        argv: [bash, scripts/in.sh, services/email, pnpm, test]
-        needs: [email-install]
       database-schema:
         # Loads init.sql into a throwaway PostgreSQL 17 and checks its scheduled jobs and visitor access.
         argv: [bash, scripts/in.sh, database, bash, scripts/with-postgres.sh, bash, tests/run.sh]

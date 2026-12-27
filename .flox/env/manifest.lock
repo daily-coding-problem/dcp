@@ -6,14 +6,6 @@
       "git": {
         "pkg-path": "git"
       },
-      "jdk": {
-        "pkg-path": "temurin-bin-22",
-        "pkg-group": "jdk"
-      },
-      "maven": {
-        "pkg-path": "maven",
-        "pkg-group": "maven"
-      },
       "nodejs": {
         "pkg-path": "nodejs_18",
         "pkg-group": "node"
@@ -30,9 +22,6 @@
         "pkg-path": "uv"
       }
     },
-    "hook": {
-      "on-activate": "export JAVA_HOME=\"$(dirname \"$(dirname \"$(readlink -f \"$FLOX_ENV/bin/java\")\")\")\"\n"
-    },
     "options": {
       "systems": [
         "aarch64-darwin",
@@ -42,183 +31,6 @@
     }
   },
   "packages": [
-    {
-      "attr_path": "temurin-bin-22",
-      "broken": false,
-      "derivation": "/nix/store/p4xwm2lqc869799xjh88v3hf72n0hgnl-temurin-bin-22.0.1.drv",
-      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
-      "install_id": "jdk",
-      "license": "GPL-2.0-with-classpath-exception",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "name": "temurin-bin-22.0.1",
-      "pname": "temurin-bin-22",
-      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "rev_count": 698755,
-      "rev_date": "2024-10-29T11:11:06Z",
-      "scrape_date": "2024-11-01T04:02:27Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "22.0.1",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/2sjasf507spm5swg53c0a6dxabcxqkz2-temurin-bin-22.0.1"
-      },
-      "system": "aarch64-darwin",
-      "group": "jdk",
-      "priority": 5
-    },
-    {
-      "attr_path": "temurin-bin-22",
-      "broken": false,
-      "derivation": "/nix/store/s2c3vkjz6nkdj83gfh825l78mydi8bm8-temurin-bin-22.0.1.drv",
-      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
-      "install_id": "jdk",
-      "license": "GPL-2.0-with-classpath-exception",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "name": "temurin-bin-22.0.1",
-      "pname": "temurin-bin-22",
-      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "rev_count": 698755,
-      "rev_date": "2024-10-29T11:11:06Z",
-      "scrape_date": "2024-11-01T04:02:27Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "22.0.1",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/m3jdxn5kh2b51aqlwmm655f03lbhq4ms-temurin-bin-22.0.1"
-      },
-      "system": "aarch64-linux",
-      "group": "jdk",
-      "priority": 5
-    },
-    {
-      "attr_path": "temurin-bin-22",
-      "broken": false,
-      "derivation": "/nix/store/gsms1b2mwaqx4swwnkdqpf2xkjclqnbf-temurin-bin-22.0.1.drv",
-      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
-      "install_id": "jdk",
-      "license": "GPL-2.0-with-classpath-exception",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "name": "temurin-bin-22.0.1",
-      "pname": "temurin-bin-22",
-      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
-      "rev_count": 698755,
-      "rev_date": "2024-10-29T11:11:06Z",
-      "scrape_date": "2024-11-01T04:02:27Z",
-      "stabilities": [
-        "staging",
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "22.0.1",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/p3fbssw0vk4afv4fby00g2sh33r74cam-temurin-bin-22.0.1"
-      },
-      "system": "x86_64-linux",
-      "group": "jdk",
-      "priority": 5
-    },
-    {
-      "attr_path": "maven",
-      "broken": false,
-      "derivation": "/nix/store/7d2p4nfpkgils7lrh2dv2s5rra0j6fmw-maven-3.10.2.drv",
-      "description": "Build automation tool (used primarily for Java projects)",
-      "install_id": "maven",
-      "license": "Apache-2.0",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
-      "name": "maven-3.10.2",
-      "pname": "maven",
-      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-      "rev_count": 1151249,
-      "rev_date": "2026-12-24T17:34:10Z",
-      "scrape_date": "2026-12-26T05:54:41.547342Z",
-      "stabilities": [
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "3.10.2",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/jmxgrvmp4050lvj4vkrf2pdwfymmkm6a-maven-3.10.2"
-      },
-      "system": "aarch64-darwin",
-      "group": "maven",
-      "priority": 5
-    },
-    {
-      "attr_path": "maven",
-      "broken": false,
-      "derivation": "/nix/store/pzf16aapf7xhnqjyxhf0g4gs8dspmpnp-maven-3.10.2.drv",
-      "description": "Build automation tool (used primarily for Java projects)",
-      "install_id": "maven",
-      "license": "Apache-2.0",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
-      "name": "maven-3.10.2",
-      "pname": "maven",
-      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-      "rev_count": 1151249,
-      "rev_date": "2026-12-24T17:34:10Z",
-      "scrape_date": "2026-12-26T06:22:47.380520Z",
-      "stabilities": [
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "3.10.2",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/szws32mxp482gzz805nvl7nxjgr2i8nf-maven-3.10.2"
-      },
-      "system": "aarch64-linux",
-      "group": "maven",
-      "priority": 5
-    },
-    {
-      "attr_path": "maven",
-      "broken": false,
-      "derivation": "/nix/store/bw5b1wl1c7fpqpkb6ixiv49wl9g2dfqc-maven-3.10.2.drv",
-      "description": "Build automation tool (used primarily for Java projects)",
-      "install_id": "maven",
-      "license": "Apache-2.0",
-      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
-      "name": "maven-3.10.2",
-      "pname": "maven",
-      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
-      "rev_count": 1151249,
-      "rev_date": "2026-12-24T17:34:10Z",
-      "scrape_date": "2026-12-26T06:52:55.490311Z",
-      "stabilities": [
-        "unstable"
-      ],
-      "unfree": false,
-      "version": "3.10.2",
-      "outputs_to_install": [
-        "out"
-      ],
-      "outputs": {
-        "out": "/nix/store/d2dvnwraaf3l85jcnh25c7vpab48scvd-maven-3.10.2"
-      },
-      "system": "x86_64-linux",
-      "group": "maven",
-      "priority": 5
-    },
     {
       "attr_path": "nodejs_18",
       "broken": false,

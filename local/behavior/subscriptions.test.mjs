@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-	api, failure, followUnsubscribeLink, knownBug, lastEmailTo, newAddress, newPlan, newProblem, newSubscriber, planAnswers,
+	api, failure, followUnsubscribeLink, lastEmailTo, newAddress, newPlan, newProblem, newSubscriber, planAnswers,
 	remember, RESEND, runDailyJob, runJob, sentRecords, sentYesterday, sql, subjectsTo, timePasses, unsubscribeToken, until, useSystem,
 } from './support.mjs';
 
@@ -60,7 +60,7 @@ describe('Signing up', () => {
 		assert.ok(!(await response.text()).includes(email));
 	});
 
-	knownBug('the same address in other capitals is one subscriber', 'it is stored twice and gets every email twice', async () => {
+	test('the same address in other capitals is one subscriber', async () => {
 		const [email, marker] = [newAddress(), newAddress()];
 		await signUp({ email, timezone: 'UTC' });
 		await signUp({ email: email.toUpperCase(), timezone: 'UTC' });
@@ -103,8 +103,7 @@ describe('Unsubscribing', () => {
 		assert.deepEqual(await subjectsTo(erased), []);
 	});
 
-	// Only a job started by hand does this. A scheduled run does not share a web request's database session.
-	knownBug('someone who unsubscribes while a mailing runs stays erased', 'their address is put back and the emails go on', async () => {
+	test('someone who unsubscribes while a mailing runs stays erased', async () => {
 		const plan = newPlan(newProblem());
 		const [reader, slow] = [newSubscriber({ plans: [plan] }), newSubscriber({ plans: [plan] })];
 		await planAnswers(RESEND, slow.email, Array(50).fill(failure)); // tried again for two seconds, which keeps the run going

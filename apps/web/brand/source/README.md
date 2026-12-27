@@ -4,19 +4,16 @@
 each time, with its sign-up form used once.
 
 `build.js` starts a throwaway PostgreSQL loaded with the database's `init.sql` and the one problem
-in `sample-problem.sql`, the api-service, the mail-service, the email-service and a production
-build of this website, all on 127.0.0.1. It stops them and deletes the database afterwards, also
+in `sample-problem.sql`, the server in `apps/server` and a production build of this website, all on 127.0.0.1. It stops them and deletes the database afterwards, also
 when you interrupt it. Every setting is a made-up value, no mail is sent, and
 `zerobounce-stand-in.js` answers the email check in place of the paid ZeroBounce service.
 
-It needs [Flox](https://flox.dev) (the website's own Node.js and pnpm), Java 22, Maven, PostgreSQL
+It needs [Flox](https://flox.dev) (the Node.js and pnpm that build both), PostgreSQL
 (`initdb`, `postgres`, `createdb`, `psql`), Node.js 22.12 or newer to run the script itself, ffmpeg,
 `lsof` and a headless Chrome. It finds the one `npx playwright install chromium-headless-shell`
 installs; set `CHROME` to use another.
 
-It uses the database and services in this repository. To use others, name their folders in
-`DATABASE_DIR`, `API_SERVICE_DIR`, `MAIL_SERVICE_DIR` and `EMAIL_SERVICE_DIR`. Install the
-email-service's packages first, with `pnpm install --frozen-lockfile` in `services/email`. Then, from this folder:
+From this folder:
 
 ```bash
 npm ci

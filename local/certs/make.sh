@@ -1,13 +1,12 @@
 #!/bin/sh
-# Makes one certificate that covers every stand-in, and the files that make Java and Node trust it.
+# Makes one certificate that covers every stand-in, and the file that makes Node trust it.
 set -e
 cd /certs
-[ -f trust.p12 ] && exit 0
-rm -f server.p12 ca.pem trust.tmp
-keytool -genkeypair -alias standins -keyalg RSA -keysize 2048 -validity 3650 -dname CN=dcp-standins \
-  -ext bc=ca:true -ext san=dns:api.resend.com,dns:api.openai.com,dns:api.zerobounce.net \
-  -storetype PKCS12 -keystore server.p12 -storepass local-only
-keytool -exportcert -rfc -alias standins -keystore server.p12 -storepass local-only -file ca.pem
-keytool -importcert -noprompt -alias standins -file ca.pem -storetype PKCS12 -keystore trust.tmp -storepass local-only
-chmod 644 server.p12 ca.pem trust.tmp
-mv trust.tmp trust.p12 # last, so an interrupted run starts again
+[ -f ca.pem ] && exit 0
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=dcp-standins -keyout key.pem -out cert.pem \
+  -addext basicConstraints=critical,CA:true \
+  -addext subjectAltName=DNS:api.resend.com,DNS:api.openai.com,DNS:api.zerobounce.net
+openssl pkcs12 -export -inkey key.pem -in cert.pem -out server.p12 -passout pass:local-only
+rm key.pem
+chmod 644 server.p12 cert.pem
+mv cert.pem ca.pem # last, so an interrupted run starts again

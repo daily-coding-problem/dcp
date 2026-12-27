@@ -1,11 +1,10 @@
-// What the tests share. They use only what outlives a rewrite of the services: the public API, the database,
+// What the tests share. They use only what outlives a rewrite of the server: the public API, the database,
 // the inbox and the stand-ins.
-import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { after, afterEach, before, test } from 'node:test';
+import { after, afterEach, before } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const { API, INBOX, STANDINS, TOKEN, KNOWN_BUGS } = process.env;
+const { API, INBOX, STANDINS, TOKEN } = process.env;
 const run = `t${Date.now()}`;
 let count = 0;
 // Every subscriber the tests stored, so that nobody else's record is removed.
@@ -21,21 +20,6 @@ export const api = (path, { method = 'GET', headers, body } = {}) =>
 		headers: { ...(body && { 'content-type': 'application/json' }), ...headers },
 		body: typeof body === 'string' ? body : body && JSON.stringify(body),
 		signal: AbortSignal.timeout(90_000),
-	});
-
-/**
- * A rule the Java services break. The test describes the right behavior: while it fails it is counted as "todo" and the
- * run still succeeds. The TypeScript server keeps these rules, so against it KNOWN_BUGS=fixed makes them ordinary tests.
- */
-export const knownBug = (name, today, check) =>
-	test(name, async (t) => {
-		if (KNOWN_BUGS === 'fixed') return check(t);
-		try {
-			await check(t);
-		} catch (error) {
-			if (!(error instanceof assert.AssertionError)) throw error;
-			t.todo(`KNOWN BUG: ${today}`);
-		}
 	});
 
 /** Runs a query. Values are passed as psql variables, never as part of its text. */
@@ -175,7 +159,7 @@ export function useSystem() {
 	};
 	before(async () => {
 		await until('the API', async () => (await api('/problems')).ok, 120);
-		// The daily job reports success even when the services behind it are still starting, so ask for an email that needs all.
+		// The daily job reports success even when what it sends through is still starting, so ask for an email that needs all.
 		const problem = newProblem();
 		const probe = newSubscriber({ plans: [newPlan(problem)], premium: true });
 		sentYesterday(probe, problem);

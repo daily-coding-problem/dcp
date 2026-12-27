@@ -16,6 +16,10 @@ interface EmailProps {
 	unsubscribeUrl?: string | undefined;
 }
 
+/**
+ * When changing it, keep the HTML under 102 KB, where Gmail cuts an email off, text contrast at 4.5:1 or more, and the
+ * email readable with its pictures blocked. Resend makes the plain-text version from the HTML.
+ */
 export const EmailTemplate = ({ problem, solution, unsubscribeUrl }: EmailProps) => {
 	const { title } = problem;
 	const content = problem.content ?? '';
