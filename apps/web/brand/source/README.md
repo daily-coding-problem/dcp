@@ -14,10 +14,9 @@ It needs [Flox](https://flox.dev) (the website's own Node.js and pnpm), Java 22,
 `lsof` and a headless Chrome. It finds the one `npx playwright install chromium-headless-shell`
 installs; set `CHROME` to use another.
 
-Check out `database`, `api-service`, `mail-service` and `email-service` beside this repository,
-or name their folders in `DATABASE_DIR`, `API_SERVICE_DIR`, `MAIL_SERVICE_DIR` and
-`EMAIL_SERVICE_DIR`. Install the email-service's packages first, with `pnpm install --frozen-lockfile`
-in its folder. Then, from this folder:
+It uses the database and services in this repository. To use others, name their folders in
+`DATABASE_DIR`, `API_SERVICE_DIR`, `MAIL_SERVICE_DIR` and `EMAIL_SERVICE_DIR`. Install the
+email-service's packages first, with `pnpm install --frozen-lockfile` in `services/email`. Then, from this folder:
 
 ```bash
 npm ci

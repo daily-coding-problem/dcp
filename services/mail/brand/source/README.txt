@@ -6,8 +6,8 @@ with a throwaway PostgreSQL loaded from the api-service's schema.sql and seed.sq
 Each run makes its own DCP_SERVICE_TOKEN for the services and sends it with its requests.
 
 Needs Java 22, Maven, PostgreSQL (initdb, postgres, pg_isready, createdb, psql), Node, ffmpeg, lsof
-and a Chrome or headless shell. Check out api-service and email-service beside this repository, or name
-their folders in API_SERVICE_DIR and EMAIL_SERVICE_DIR, and install the email-service's packages first.
+and a Chrome or headless shell. It uses services/api and services/email, or the folders named
+in API_SERVICE_DIR and EMAIL_SERVICE_DIR. Install the email-service's packages first.
 
   cd brand/source
   npm ci

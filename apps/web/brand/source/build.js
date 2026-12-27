@@ -9,12 +9,13 @@ const { pathToFileURL } = require('url');
 const puppeteer = require('puppeteer-core');
 
 const root = path.join(__dirname, '../..');
+const repository = path.join(root, '../..');
 const out = path.join(__dirname, 'out');
-const sibling = (variable, name) => path.resolve(process.env[variable] || path.join(root, '..', name));
+const sibling = (variable, name) => path.resolve(process.env[variable] || path.join(repository, name));
 const database = sibling('DATABASE_DIR', 'database');
-const api = sibling('API_SERVICE_DIR', 'api-service');
-const mail = sibling('MAIL_SERVICE_DIR', 'mail-service');
-const email = sibling('EMAIL_SERVICE_DIR', 'email-service');
+const api = sibling('API_SERVICE_DIR', 'services/api');
+const mail = sibling('MAIL_SERVICE_DIR', 'services/mail');
+const email = sibling('EMAIL_SERVICE_DIR', 'services/email');
 const HOST = '127.0.0.1';
 // The window's inner width in CSS pixels: narrow enough to read at README size, wide enough for the desktop layout.
 const PAGE = { width: 960, height: Math.round(584 * 960 / 1072), scale: 1072 / 960 };
@@ -109,7 +110,7 @@ async function jar(dir) {
 }
 
 // The website is installed, built and served with the Node and pnpm its own checks use.
-const inFlox = (...command) => ['flox', ['activate', '-d', root, '--', ...command]];
+const inFlox = (...command) => ['flox', ['activate', '-d', repository, '--', ...command]];
 
 // Built from a copy of the tracked files, so no .env file of the developer's is read and none of their build output is replaced.
 async function buildSite(dir, siteEnv) {

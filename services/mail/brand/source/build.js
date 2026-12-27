@@ -10,8 +10,8 @@ const puppeteer = require('puppeteer-core');
 
 const root = path.join(__dirname, '../..');
 const out = path.join(__dirname, 'out');
-const api = path.resolve(process.env.API_SERVICE_DIR || path.join(root, '../api-service'));
-const email = path.resolve(process.env.EMAIL_SERVICE_DIR || path.join(root, '../email-service'));
+const api = path.resolve(process.env.API_SERVICE_DIR || path.join(root, '../api'));
+const email = path.resolve(process.env.EMAIL_SERVICE_DIR || path.join(root, '../email'));
 const HOST = '127.0.0.1';
 
 // The services get only these from the shell, so a developer's database or mail key never reaches them.
