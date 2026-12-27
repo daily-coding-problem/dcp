@@ -1,0 +1,42 @@
+{
+	"name": "server",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "The Daily Coding Problem server: sign-up, the daily email, solutions and unsubscribing.",
+	"license": "SEE LICENSE IN LICENSE",
+	"engines": {
+		"node": ">=22.12"
+	},
+	"scripts": {
+		"build": "tsc",
+		"start": "node dist/src/main.js",
+		"test": "bash ../../database/scripts/with-postgres.sh sh -c \"psql -qX -v ON_ERROR_STOP=1 -f ../../database/init.sql >/dev/null 2>&1 && tsc && node --test 'dist/test/*.test.js'\""
+	},
+	"dependencies": {
+		"@ai-sdk/anthropic": "^4.0.129",
+		"@ai-sdk/google": "^4.0.149",
+		"@ai-sdk/openai": "^4.0.145",
+		"@ai-sdk/openai-compatible": "^3.0.112",
+		"@hono/node-server": "^2.2.0",
+		"@react-email/components": "0.0.24",
+		"@react-email/render": "1.0.1",
+		"ai": "^7.1.21",
+		"croner": "^11.2.1",
+		"hono": "^5.0.6",
+		"htmlparser2": "8.0.2",
+		"marked": "^18.4.4",
+		"pg": "^8.23.1",
+		"prismjs": "1.29.0",
+		"react": "^18.3.1",
+		"react-dom": "^18.3.1"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.5",
+		"@types/pg": "^8.23.1",
+		"@types/prismjs": "^1.26.6",
+		"@types/react": "^18.3.33",
+		"@types/react-dom": "^18.3.7",
+		"typescript": "^7.1.2"
+	}
+}

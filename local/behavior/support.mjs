@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { after, afterEach, before, test } from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const { API, INBOX, STANDINS, TOKEN } = process.env;
+const { API, INBOX, STANDINS, TOKEN, KNOWN_BUGS } = process.env;
 const run = `t${Date.now()}`;
 let count = 0;
 // Every subscriber the tests stored, so that nobody else's record is removed.
@@ -24,11 +24,12 @@ export const api = (path, { method = 'GET', headers, body } = {}) =>
 	});
 
 /**
- * A rule the system breaks today. The test describes the right behavior: while it fails it is counted as "todo" and the
- * run still succeeds, and once the bug is fixed it passes like any other. Then change knownBug to test.
+ * A rule the Java services break. The test describes the right behavior: while it fails it is counted as "todo" and the
+ * run still succeeds. The TypeScript server keeps these rules, so against it KNOWN_BUGS=fixed makes them ordinary tests.
  */
 export const knownBug = (name, today, check) =>
 	test(name, async (t) => {
+		if (KNOWN_BUGS === 'fixed') return check(t);
 		try {
 			await check(t);
 		} catch (error) {

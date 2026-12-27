@@ -1,0 +1,2 @@
+# pnpm fetches this version and runs the scripts with it. The Flox environment has an older one for apps/web.
+useNodeVersion: 24.24.0

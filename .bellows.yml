@@ -20,6 +20,12 @@ profiles:
       web-build:
         argv: [bash, scripts/in.sh, apps/web, env, NEXT_TELEMETRY_DISABLED=1, "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:1", NEXT_PUBLIC_SUPABASE_ANON_KEY=check, pnpm, build]
         needs: [web-typecheck]
+      server-install:
+        argv: [bash, scripts/in.sh, apps/server, pnpm, install, --frozen-lockfile]
+      server-test:
+        # Compiles the server and tests it against a throwaway PostgreSQL.
+        argv: [bash, scripts/in.sh, apps/server, pnpm, test]
+        needs: [server-install]
       api-build:
         argv: [bash, scripts/in.sh, services/api, mvn, -B, -DskipTests, clean, package]
       api-test:
