@@ -1,0 +1,50 @@
+# Local checks run by Bellows (https://github.com/cinderwood-labs/bellows). There are no hosted workflows.
+# The Docker journey test is separate: docker compose run --build --rm journey
+version: 1
+
+secrets:
+  mode: none
+
+profiles:
+  local:
+    executor: flox
+    checks:
+      web-install:
+        argv: [bash, scripts/in.sh, apps/web, pnpm, install, --frozen-lockfile]
+      web-typecheck:
+        argv: [bash, scripts/in.sh, apps/web, pnpm, exec, tsc, --noEmit]
+        needs: [web-install]
+      web-test:
+        argv: [bash, scripts/in.sh, apps/web, pnpm, test]
+        needs: [web-install]
+      web-build:
+        argv: [bash, scripts/in.sh, apps/web, env, NEXT_TELEMETRY_DISABLED=1, "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:1", NEXT_PUBLIC_SUPABASE_ANON_KEY=check, pnpm, build]
+        needs: [web-typecheck]
+      api-build:
+        argv: [bash, scripts/in.sh, services/api, mvn, -B, -DskipTests, clean, package]
+      api-test:
+        argv: [bash, scripts/in.sh, services/api, bash, scripts/with-postgres.sh, -f, src/main/resources/schema.sql, mvn, -B, test, -Dspring.profiles.active=test]
+        needs: [api-build]
+      mail-build:
+        argv: [bash, scripts/in.sh, services/mail, mvn, -B, clean, package]
+      chatgpt-build:
+        argv: [bash, scripts/in.sh, services/chatgpt, mvn, -B, -DskipTests, clean, package]
+      chatgpt-test:
+        argv: [bash, scripts/in.sh, services/chatgpt, mvn, -B, test, -Dspring.profiles.active=test]
+        needs: [chatgpt-build]
+      email-install:
+        argv: [bash, scripts/in.sh, services/email, pnpm, install, --frozen-lockfile]
+      email-test:
+        argv: [bash, scripts/in.sh, services/email, pnpm, test]
+        needs: [email-install]
+      database-schema:
+        # Loads init.sql into a throwaway PostgreSQL 17 and checks its scheduled jobs and visitor access.
+        argv: [bash, scripts/in.sh, database, bash, scripts/with-postgres.sh, bash, tests/run.sh]
+      database-caller-settings:
+        # Starts a throwaway server that stands in for a developer's own and must keep its tables.
+        argv: [bash, scripts/in.sh, database, bash, tests/caller_settings.sh]
+      importer-install:
+        argv: [bash, scripts/in.sh, tools/importer, env, POETRY_VIRTUALENVS_CREATE=true, POETRY_VIRTUALENVS_IN_PROJECT=true, UV_PYTHON_INSTALL_DIR=.uv-python, uvx, --managed-python, --python, "3.9", poetry@1.8.5, install, --no-root]
+      importer-test:
+        argv: [bash, scripts/in.sh, tools/importer, .venv/bin/python, -m, pytest]
+        needs: [importer-install]

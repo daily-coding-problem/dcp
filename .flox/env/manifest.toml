@@ -2,10 +2,17 @@ schema-version = "1.12.0"
 
 [install]
 git.pkg-path = "git"
+nodejs.pkg-path = "nodejs_18"
+nodejs.pkg-group = "node"
+pnpm.pkg-path = "pnpm_10"
+pnpm.pkg-group = "pnpm"
 jdk.pkg-path = "temurin-bin-22"
 jdk.pkg-group = "jdk"
 maven.pkg-path = "maven"
 maven.pkg-group = "maven"
+postgresql.pkg-path = "postgresql_17"
+postgresql.pkg-group = "postgres"
+uv.pkg-path = "uv"
 
 [hook]
 on-activate = """

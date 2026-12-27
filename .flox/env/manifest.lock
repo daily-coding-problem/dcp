@@ -1,0 +1,710 @@
+{
+  "lockfile-version": 1,
+  "manifest": {
+    "schema-version": "1.12.0",
+    "install": {
+      "git": {
+        "pkg-path": "git"
+      },
+      "jdk": {
+        "pkg-path": "temurin-bin-22",
+        "pkg-group": "jdk"
+      },
+      "maven": {
+        "pkg-path": "maven",
+        "pkg-group": "maven"
+      },
+      "nodejs": {
+        "pkg-path": "nodejs_18",
+        "pkg-group": "node"
+      },
+      "pnpm": {
+        "pkg-path": "pnpm_10",
+        "pkg-group": "pnpm"
+      },
+      "postgresql": {
+        "pkg-path": "postgresql_17",
+        "pkg-group": "postgres"
+      },
+      "uv": {
+        "pkg-path": "uv"
+      }
+    },
+    "hook": {
+      "on-activate": "export JAVA_HOME=\"$(dirname \"$(dirname \"$(readlink -f \"$FLOX_ENV/bin/java\")\")\")\"\n"
+    },
+    "options": {
+      "systems": [
+        "aarch64-darwin",
+        "aarch64-linux",
+        "x86_64-linux"
+      ]
+    }
+  },
+  "packages": [
+    {
+      "attr_path": "temurin-bin-22",
+      "broken": false,
+      "derivation": "/nix/store/p4xwm2lqc869799xjh88v3hf72n0hgnl-temurin-bin-22.0.1.drv",
+      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
+      "install_id": "jdk",
+      "license": "GPL-2.0-with-classpath-exception",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "name": "temurin-bin-22.0.1",
+      "pname": "temurin-bin-22",
+      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "rev_count": 698755,
+      "rev_date": "2024-10-29T11:11:06Z",
+      "scrape_date": "2024-11-01T04:02:27Z",
+      "stabilities": [
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "22.0.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/2sjasf507spm5swg53c0a6dxabcxqkz2-temurin-bin-22.0.1"
+      },
+      "system": "aarch64-darwin",
+      "group": "jdk",
+      "priority": 5
+    },
+    {
+      "attr_path": "temurin-bin-22",
+      "broken": false,
+      "derivation": "/nix/store/s2c3vkjz6nkdj83gfh825l78mydi8bm8-temurin-bin-22.0.1.drv",
+      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
+      "install_id": "jdk",
+      "license": "GPL-2.0-with-classpath-exception",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "name": "temurin-bin-22.0.1",
+      "pname": "temurin-bin-22",
+      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "rev_count": 698755,
+      "rev_date": "2024-10-29T11:11:06Z",
+      "scrape_date": "2024-11-01T04:02:27Z",
+      "stabilities": [
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "22.0.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/m3jdxn5kh2b51aqlwmm655f03lbhq4ms-temurin-bin-22.0.1"
+      },
+      "system": "aarch64-linux",
+      "group": "jdk",
+      "priority": 5
+    },
+    {
+      "attr_path": "temurin-bin-22",
+      "broken": false,
+      "derivation": "/nix/store/gsms1b2mwaqx4swwnkdqpf2xkjclqnbf-temurin-bin-22.0.1.drv",
+      "description": "Eclipse Temurin, prebuilt OpenJDK binary",
+      "install_id": "jdk",
+      "license": "GPL-2.0-with-classpath-exception",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "name": "temurin-bin-22.0.1",
+      "pname": "temurin-bin-22",
+      "rev": "807e9154dcb16384b1b765ebe9cd2bba2ac287fd",
+      "rev_count": 698755,
+      "rev_date": "2024-10-29T11:11:06Z",
+      "scrape_date": "2024-11-01T04:02:27Z",
+      "stabilities": [
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "22.0.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/p3fbssw0vk4afv4fby00g2sh33r74cam-temurin-bin-22.0.1"
+      },
+      "system": "x86_64-linux",
+      "group": "jdk",
+      "priority": 5
+    },
+    {
+      "attr_path": "maven",
+      "broken": false,
+      "derivation": "/nix/store/7d2p4nfpkgils7lrh2dv2s5rra0j6fmw-maven-3.10.2.drv",
+      "description": "Build automation tool (used primarily for Java projects)",
+      "install_id": "maven",
+      "license": "Apache-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "maven-3.10.2",
+      "pname": "maven",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T05:54:41.547342Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.10.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/jmxgrvmp4050lvj4vkrf2pdwfymmkm6a-maven-3.10.2"
+      },
+      "system": "aarch64-darwin",
+      "group": "maven",
+      "priority": 5
+    },
+    {
+      "attr_path": "maven",
+      "broken": false,
+      "derivation": "/nix/store/pzf16aapf7xhnqjyxhf0g4gs8dspmpnp-maven-3.10.2.drv",
+      "description": "Build automation tool (used primarily for Java projects)",
+      "install_id": "maven",
+      "license": "Apache-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "maven-3.10.2",
+      "pname": "maven",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:22:47.380520Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.10.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/szws32mxp482gzz805nvl7nxjgr2i8nf-maven-3.10.2"
+      },
+      "system": "aarch64-linux",
+      "group": "maven",
+      "priority": 5
+    },
+    {
+      "attr_path": "maven",
+      "broken": false,
+      "derivation": "/nix/store/bw5b1wl1c7fpqpkb6ixiv49wl9g2dfqc-maven-3.10.2.drv",
+      "description": "Build automation tool (used primarily for Java projects)",
+      "install_id": "maven",
+      "license": "Apache-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "maven-3.10.2",
+      "pname": "maven",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:52:55.490311Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "3.10.2",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/d2dvnwraaf3l85jcnh25c7vpab48scvd-maven-3.10.2"
+      },
+      "system": "x86_64-linux",
+      "group": "maven",
+      "priority": 5
+    },
+    {
+      "attr_path": "nodejs_18",
+      "broken": false,
+      "derivation": "/nix/store/mm4ym5b44lpxxy2ai30dgpkblnxxyb6v-nodejs-18.20.8.drv",
+      "description": "Event-driven I/O framework for the V8 JavaScript engine",
+      "install_id": "nodejs",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "name": "nodejs-18.20.8",
+      "pname": "nodejs_18",
+      "rev": "8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "rev_count": 788136,
+      "rev_date": "2025-04-23T06:59:22Z",
+      "scrape_date": "2025-04-25T04:18:42.983508Z",
+      "stabilities": [
+        "stable",
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "18.20.8",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/h4zmsb8h1lan5nfhsqllcjv8lh535m72-nodejs-18.20.8-dev",
+        "libv8": "/nix/store/pplb0ibvjw0wjb8690f2ldj9kx2ifhdx-nodejs-18.20.8-libv8",
+        "out": "/nix/store/73cc4bwqdn6pm3jj33yj5r2kwd0l755g-nodejs-18.20.8"
+      },
+      "system": "aarch64-darwin",
+      "group": "node",
+      "priority": 5
+    },
+    {
+      "attr_path": "nodejs_18",
+      "broken": false,
+      "derivation": "/nix/store/zybdj8xvkdrbyl8gg8kykabr2czd8li1-nodejs-18.20.8.drv",
+      "description": "Event-driven I/O framework for the V8 JavaScript engine",
+      "install_id": "nodejs",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "name": "nodejs-18.20.8",
+      "pname": "nodejs_18",
+      "rev": "8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "rev_count": 788136,
+      "rev_date": "2025-04-23T06:59:22Z",
+      "scrape_date": "2025-04-25T04:36:40.089190Z",
+      "stabilities": [
+        "stable",
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "18.20.8",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/22qpcyra5nbjhz5kfgb5ssnc0vvccvsy-nodejs-18.20.8-dev",
+        "libv8": "/nix/store/l2w31asaqkqxi83q5vafpgq3xrqgq455-nodejs-18.20.8-libv8",
+        "out": "/nix/store/fkdigjnf5xaa0xg0y95xzylmglyvkk0a-nodejs-18.20.8"
+      },
+      "system": "aarch64-linux",
+      "group": "node",
+      "priority": 5
+    },
+    {
+      "attr_path": "nodejs_18",
+      "broken": false,
+      "derivation": "/nix/store/rhnbjmzks2fy8y3dia20zh5kfby7s3jd-nodejs-18.20.8.drv",
+      "description": "Event-driven I/O framework for the V8 JavaScript engine",
+      "install_id": "nodejs",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "name": "nodejs-18.20.8",
+      "pname": "nodejs_18",
+      "rev": "8a2f738d9d1f1d986b5a4cd2fd2061a7127237d7",
+      "rev_count": 788136,
+      "rev_date": "2025-04-23T06:59:22Z",
+      "scrape_date": "2025-04-25T05:16:32.028397Z",
+      "stabilities": [
+        "stable",
+        "staging",
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "18.20.8",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/9h65bm05d96j55ifsbb8w14r6f05c7kr-nodejs-18.20.8-dev",
+        "libv8": "/nix/store/djyml6gzfhz511amx5d2mqy50p9hd2gz-nodejs-18.20.8-libv8",
+        "out": "/nix/store/0110yhlgniwfpy4iarjgnfqcvn6zhs37-nodejs-18.20.8"
+      },
+      "system": "x86_64-linux",
+      "group": "node",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/s94grp3ihgbyclf7j6fy2pd85n4b2h7z-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T05:54:41.652215Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/vd65zk8rsi1i7k84h4mvk6qlgnvzf8l7-pnpm-10.34.7"
+      },
+      "system": "aarch64-darwin",
+      "group": "pnpm",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/z3kl87g7if3cc72jya72iv7mxb6xwsmz-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:22:47.463106Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/s6xgdbxw2z5fbzghq0a4c6jj4m63v9jz-pnpm-10.34.7"
+      },
+      "system": "aarch64-linux",
+      "group": "pnpm",
+      "priority": 5
+    },
+    {
+      "attr_path": "pnpm_10",
+      "broken": false,
+      "derivation": "/nix/store/nswnprgmfmljda3gzn3y9br9z2sb992c-pnpm-10.34.7.drv",
+      "description": "Fast, disk space efficient package manager for JavaScript",
+      "install_id": "pnpm",
+      "license": "MIT",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "pnpm-10.34.7",
+      "pname": "pnpm_10",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:52:55.549348Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "10.34.7",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/6ijkg1nhymw2f1y9m7qgxsq24732kx5s-pnpm-10.34.7"
+      },
+      "system": "x86_64-linux",
+      "group": "pnpm",
+      "priority": 5
+    },
+    {
+      "attr_path": "postgresql_17",
+      "broken": false,
+      "derivation": "/nix/store/6w522y7200qp9j53vfy1jm36cyhrnw60-postgresql-17.12.drv",
+      "description": "Powerful, open source object-relational database system",
+      "install_id": "postgresql",
+      "license": "PostgreSQL",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "postgresql-17.12",
+      "pname": "postgresql_17",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T05:54:41.658401Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "17.12",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/9rnkhw97j1yfn75ljgmaby6kp5km4pm4-postgresql-17.12-dev",
+        "doc": "/nix/store/cn566br0q42nx370qj5xagk3q7hsk494-postgresql-17.12-doc",
+        "jit": "/nix/store/r0rn13yr1whcqasmf9pvh5q9j8mvriyj-postgresql-17.12-jit",
+        "lib": "/nix/store/syhbzlz48px3snlbjin7swh21lq1dzsj-postgresql-17.12-lib",
+        "man": "/nix/store/slqnvnqhygnjkc986fk859z2b24hyhd9-postgresql-17.12-man",
+        "out": "/nix/store/qyrxpx1ysfpky7b27q7g0cv0k7rk347w-postgresql-17.12",
+        "plperl": "/nix/store/lzvqhc18zr7y8xfrcq8fbc7qa0y5vfsr-postgresql-17.12-plperl",
+        "plpython3": "/nix/store/30hvblsz9vr1824fibf9yh8z9s6im8vg-postgresql-17.12-plpython3",
+        "pltcl": "/nix/store/85imc5f384lj1mqbz5k84xbyzmgb9148-postgresql-17.12-pltcl"
+      },
+      "system": "aarch64-darwin",
+      "group": "postgres",
+      "priority": 5
+    },
+    {
+      "attr_path": "postgresql_17",
+      "broken": false,
+      "derivation": "/nix/store/462hd8w99njrdzz2lqm6fj018nyhqasb-postgresql-17.12.drv",
+      "description": "Powerful, open source object-relational database system",
+      "install_id": "postgresql",
+      "license": "PostgreSQL",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "postgresql-17.12",
+      "pname": "postgresql_17",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:22:47.470383Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "17.12",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/7nfz058zyfl4ynringwf88jvlakb934l-postgresql-17.12-debug",
+        "dev": "/nix/store/mqlaz036s06larqh047n87qk2ak6xbcx-postgresql-17.12-dev",
+        "doc": "/nix/store/6l6ywf854hf7ny191wq0n4bfdmcgfwyz-postgresql-17.12-doc",
+        "jit": "/nix/store/26zb5vbwxmrcvy41j9jb2v2zqvfhiywl-postgresql-17.12-jit",
+        "lib": "/nix/store/5xfqascpcy6qy52z4mywkg4f98r0klbl-postgresql-17.12-lib",
+        "man": "/nix/store/yaqbjxgbpg7v2k44dl49dbbpjz98brr0-postgresql-17.12-man",
+        "out": "/nix/store/1fb6zsk8k3jvl0i3c71c5km940ls1bbz-postgresql-17.12",
+        "plperl": "/nix/store/x95nb72x71li69ixi93v680vfd8pp6kh-postgresql-17.12-plperl",
+        "plpython3": "/nix/store/1pv50dn3xvnw3ma70qf0xh66pdh6r3d6-postgresql-17.12-plpython3",
+        "pltcl": "/nix/store/wkq9n55nm9xqjcbqvwj5dc0zhmng4g6r-postgresql-17.12-pltcl"
+      },
+      "system": "aarch64-linux",
+      "group": "postgres",
+      "priority": 5
+    },
+    {
+      "attr_path": "postgresql_17",
+      "broken": false,
+      "derivation": "/nix/store/m6hjg4w9b8i0nkkwgr9d5qprbjsq8pkm-postgresql-17.12.drv",
+      "description": "Powerful, open source object-relational database system",
+      "install_id": "postgresql",
+      "license": "PostgreSQL",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "postgresql-17.12",
+      "pname": "postgresql_17",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:52:55.551660Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "17.12",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/m1zyillv3831nj5wl8bh42nfdrcm5mal-postgresql-17.12-debug",
+        "dev": "/nix/store/i34wqc24rpi6xm9ig6ksldrzf96f3g0i-postgresql-17.12-dev",
+        "doc": "/nix/store/k4405qk4ds8f37sx1ywj7q1gx8harm71-postgresql-17.12-doc",
+        "jit": "/nix/store/kbyhrvxav5f1a8da90sqcn95pg58ndj7-postgresql-17.12-jit",
+        "lib": "/nix/store/mbn8163y16188l0rkbsmfph5xdiycrmc-postgresql-17.12-lib",
+        "man": "/nix/store/z2abjsvwmaqf7ll0vq9s5165yfhm8xfc-postgresql-17.12-man",
+        "out": "/nix/store/3hkywg3jivjsv3a5a1my2rd1xlbhnm00-postgresql-17.12",
+        "plperl": "/nix/store/iw9fz5m4032mswax35ywr78zw4q00g9y-postgresql-17.12-plperl",
+        "plpython3": "/nix/store/gfai5sg5fplaj4pxvh58cb8n5laapb1n-postgresql-17.12-plpython3",
+        "pltcl": "/nix/store/an0v3dp4sn9qyq7scv0w09bgcax5zh8s-postgresql-17.12-pltcl"
+      },
+      "system": "x86_64-linux",
+      "group": "postgres",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/q8f8vjnbm501ws1jd1x5pwdb6z46zs60-git-2.56.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0-only",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "git-2.56.1",
+      "pname": "git",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T05:54:41.392733Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.56.1",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "doc": "/nix/store/n5m8m3bpk4fmpcidin0dryjjv2fgd03h-git-2.56.1-doc",
+        "out": "/nix/store/9pp46w36rwcd12gw8rzzqxk52sx47jl7-git-2.56.1"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/vq1yxrlam802lc816x1by4d8fi3qz0c6-git-2.56.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0-only",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "git-2.56.1",
+      "pname": "git",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:22:46.917431Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.56.1",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/vzpd7689abqq7bi0svli36bki6rvplvb-git-2.56.1-debug",
+        "doc": "/nix/store/924hd9w1j33lnv7s1avxhh8qzfd5n931-git-2.56.1-doc",
+        "out": "/nix/store/ci7w2pj3vzaj4jj9a976kbq6x1qh95br-git-2.56.1"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/y7n4xp09zcs3fk4bmxk54zr3c2aksbgs-git-2.56.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0-only",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "git-2.56.1",
+      "pname": "git",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:52:55.269868Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "2.56.1",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/l30209p5w768pza4hys3mfdhi5jdsw17-git-2.56.1-debug",
+        "doc": "/nix/store/a67pm7pl5sgzkh5s579di46q27ibs864-git-2.56.1-doc",
+        "out": "/nix/store/ljhh6dywlh80x99pa7yxgrd5r2aqrmzb-git-2.56.1"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/hf6zgsd9ck6qirs0ldcnspi6wn8dnj72-uv-0.14.0.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "uv-0.14.0",
+      "pname": "uv",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T05:54:52.415447Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.14.0",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/x8ibyv9gjp605jwiqv3wsh7xlcqd6zcl-uv-0.14.0"
+      },
+      "system": "aarch64-darwin",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/4fzbcdmk5s0sy57qblk96xgxg1lhsbjj-uv-0.14.0.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "uv-0.14.0",
+      "pname": "uv",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:22:48.215678Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.14.0",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/71ff1g0b2dkv6dcvcn5c3xfirl9w4s4w-uv-0.14.0"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/6is825z7lls8j9rr9jms1qx8mwnn41jz-uv-0.14.0.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=cdaea047fcab9e534ffff5011e32872ec500665d",
+      "name": "uv-0.14.0",
+      "pname": "uv",
+      "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+      "rev_count": 1151249,
+      "rev_date": "2026-12-24T17:34:10Z",
+      "scrape_date": "2026-12-26T06:52:55.784254Z",
+      "stabilities": [
+        "unstable"
+      ],
+      "unfree": false,
+      "version": "0.14.0",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/h4d7rzh0n66qkr9arnrnpmjrqkx4gysa-uv-0.14.0"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    }
+  ]
+}
