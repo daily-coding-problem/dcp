@@ -1,5 +1,5 @@
 # Local checks run by Bellows (https://github.com/cinderwood-labs/bellows). There are no hosted workflows.
-# The Docker journey test is separate: docker compose run --build --rm journey
+# The Docker tests are separate: docker compose run --build --rm journey, and the same for behavior
 version: 1
 
 secrets:
