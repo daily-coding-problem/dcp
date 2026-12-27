@@ -22,7 +22,7 @@ The first build downloads its tools and takes several minutes. Then open:
 | [localhost:8025](http://localhost:8025) | The inbox, with every email the system sent |
 | [localhost:8080](http://localhost:8080/api/v1/problems) | The API |
 
-If one of those ports is taken, choose another with `WEB_PORT`, `INBOX_PORT`, `API_PORT` or `DB_PORT`, for example `WEB_PORT=3001 docker compose up`.
+If one of those ports is taken, choose another with `WEB_PORT`, `INBOX_PORT`, `API_PORT` or `DB_PORT`, for example `WEB_PORT=3001 docker compose up --build`.
 
 Nothing leaves your computer. Small stand-ins in [`local/standins`](local/standins/server.js) answer in place of Resend, OpenAI and ZeroBounce, so no real email is sent and nothing is charged. To see a refused sign-up, use an address that starts with `bad`.
 
@@ -33,6 +33,8 @@ curl -H "Authorization: Bearer local-only-token" http://localhost:8080/api/v1/jo
 ```
 
 `docker compose down` stops everything. `docker compose down -v` also deletes the local data.
+
+If you ran an earlier version, start once with `docker compose up --build --remove-orphans`. That also removes the containers of services that no longer exist.
 
 Logging in does not work locally yet, because Supabase has no stand-in.
 

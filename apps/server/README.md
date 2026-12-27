@@ -32,10 +32,10 @@ The server checks these when it starts, and stops with the name of one that is m
 | :--- | :--- |
 | `ENVIRONMENT` | `production` mails the subscribers. Anything else sends every email to `DEFAULT_TO_MAIL_ID` instead |
 | `DEFAULT_TO_MAIL_ID` | Required outside production |
-| `PUBLIC_URL` | Where the server is reached from outside. Unsubscribe links start with it. Required in production |
+| `PUBLIC_URL` | Where the server is reached from outside. Unsubscribe links start with it. Required in production. Mail apps show their own unsubscribe button only when it starts with `https` |
 | `RESEND_API_KEY` | Sends the emails. Always required |
-| `DEFAULT_FROM_MAIL_ID` | The sender. Required in production |
-| `DCP_SERVICE_TOKEN` | Lets a caller run jobs, change problems and see solutions. Without it nobody can |
+| `DEFAULT_FROM_MAIL_ID` | The sender, on a [domain verified at Resend](https://resend.com/domains): it refuses every email from another. Required in production |
+| `DCP_SERVICE_TOKEN` | Lets a caller run jobs, change problems and see solutions. Without it nobody can. Use a long random value, such as the output of `openssl rand -hex 32`, and never commit it |
 | `CORS_ALLOWED_ORIGINS` | Websites whose pages may call the server, separated by commas. All, unless set |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | The PostgreSQL database, with the tables of [`database/init.sql`](../../database/init.sql) |
 | `DB_SSL` | `true` encrypts the database connection and checks its certificate. Set it for a database on another computer. The connection must be direct, not through a pooler in transaction mode, or two mailings can run at once |
