@@ -6,7 +6,7 @@ import pytest
 
 from database.database import Database
 
-# The columns the scraper uses, from init.sql in the database repository.
+# The columns the scraper uses, from database/init.sql.
 TABLES = """
 CREATE TABLE leetcode.problems (
     id INTEGER PRIMARY KEY, question_id INTEGER UNIQUE, title TEXT, slug TEXT, content TEXT,

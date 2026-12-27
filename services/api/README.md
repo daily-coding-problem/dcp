@@ -14,8 +14,8 @@
   <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot%203-server-FFCDB8?style=flat-square&labelColor=17121F&logo=springboot&logoColor=FFCDB8" alt="Runs on Spring Boot 3"></a>
   <a href="src/main/resources/schema.sql"><img src="https://img.shields.io/badge/PostgreSQL-data-FFCDB8?style=flat-square&labelColor=17121F&logo=postgresql&logoColor=FFCDB8" alt="Data in PostgreSQL"></a>
   <a href="pom.xml"><img src="https://img.shields.io/badge/Maven-build-FFCDB8?style=flat-square&labelColor=17121F&logo=apachemaven&logoColor=FFCDB8" alt="Built with Maven"></a>
-  <a href="compose.yaml"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
+  <a href="../../compose.yaml"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
+  <a href="../../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
@@ -44,18 +44,17 @@ The API behind Daily Coding Problem: it serves problems and study plans from Pos
 
 Before you begin, ensure you have met the following requirements:
 
-- Docker and Docker Compose installed on your machine.
 - Java 22 or higher installed on your machine.
 - Maven installed on your machine.
-- [PostgreSQL database](https://github.com/daily-coding-problem/database).
+- [PostgreSQL database](../../database).
 
 ## Installation
 
 **Clone the Repository**
 
 ```sh
-git clone https://github.com/daily-coding-problem/api-service.git
-cd api-service
+git clone https://github.com/daily-coding-problem/dcp.git
+cd dcp/services/api
 ```
 
 **Install Dependencies**
@@ -64,31 +63,15 @@ cd api-service
 mvn -ntp dependency:go-offline
 ```
 
-**Setup Docker**
-
-If you would like to use Docker, ensure Docker and Docker Compose are installed on your machine. If not, follow the installation guides for [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/).
-
-**Build Docker Images**
-
-```sh
-docker compose build api-service
-```
-
-**Create the Network**
-
-```sh
-docker network create dcp
-```
-
 ## Configuration
 
 **Environment Variables**
 
-Create a `.env` file in the project root with the content found in the [`.env.example`](/.env.example) file.
+The settings are listed in [`.env.example`](.env.example). `mvn spring-boot:run` does not read a `.env` file, so export them in your shell. In Docker, [`compose.yaml`](../../compose.yaml) sets them.
 
 **Service Token**
 
-Set `DCP_SERVICE_TOKEN` to a long random secret, such as the output of `openssl rand -hex 32`, and give the mail-service the same value. Never commit it. Without Docker, export it in your shell, because `mvn spring-boot:run` does not read `.env`.
+Set `DCP_SERVICE_TOKEN` to a long random secret, such as the output of `openssl rand -hex 32`, and give the mail-service the same value. Never commit it.
 
 Visitors can read problems and study plans, subscribe and unsubscribe. `/api/v1/users` is refused to everyone. Every other request, including running a job or adding or changing a problem or study plan, needs this header:
 
@@ -100,13 +83,9 @@ When the variable is unset or empty, those requests are refused for everyone. Th
 
 ## Usage
 
-Start the service with Docker:
+Start the whole system with Docker, as the [main README](../../README.md) shows, and follow this service with `docker compose logs -f api`.
 
-```sh
-docker compose up -d api-service && docker compose logs -f api-service
-```
-
-Or without Docker:
+Or start this service alone, without Docker:
 
 ```sh
 mvn spring-boot:run
@@ -118,7 +97,7 @@ The service asks the mail-service to send at most 5 emails a second, one every 2
 
 ### Unconfirmed Daily Emails
 
-The daily job records an email as sent only when the mail-service confirms it. An email that got an error or no answer may still have arrived, so the job asks for that same email again 1, 3, 7 and 15 hours after the run began, until it is confirmed. The mail-service [does not deliver a repeat within 24 hours](https://github.com/daily-coding-problem/mail-service#configuration), so a subscriber who already has the email gets no second copy. Someone who has unsubscribed since is left out. While the job is disabled in `cron_jobs`, the rounds of its scheduled runs ask for nothing.
+The daily job records an email as sent only when the mail-service confirms it. An email that got an error or no answer may still have arrived, so the job asks for that same email again 1, 3, 7 and 15 hours after the run began, until it is confirmed. The mail-service [does not deliver a repeat within 24 hours](../../services/mail/README.md#configuration), so a subscriber who already has the email gets no second copy. Someone who has unsubscribed since is left out. While the job is disabled in `cron_jobs`, the rounds of its scheduled runs ask for nothing.
 
 After the last round, or when this service restarts before one, the next daily run asks for the email again.
 
@@ -126,15 +105,15 @@ The unsubscribe link in an email works for 90 days after the last email that sub
 
 ## Running Tests
 
-Run the checks with a local check runner, from inside this repository's [Flox](https://flox.dev) environment (`flox activate`):
+Run the checks with a local check runner, from the top of the repository:
 
 ```sh
-bellows verify --repository daily-coding-problem/api-service --base origin/main --profile local
+bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local
 ```
 
-This runs the Maven build, then the tests with the `test` profile against a throwaway PostgreSQL 17 that is started on `127.0.0.1` and deleted afterwards.
+This checks every part of the repository. For this service it runs the Maven build, then the tests with the `test` profile against a throwaway PostgreSQL 17 that is started on `127.0.0.1` and deleted afterwards.
 
-To run only the tests, without the check runner, run this from the same environment:
+To run only the tests, without the check runner, run this from this folder:
 
 ```sh
 flox activate -- bash scripts/with-postgres.sh -f src/main/resources/schema.sql mvn test -Dspring.profiles.active=test

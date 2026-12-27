@@ -11,8 +11,8 @@
 
 <p>
   <a href="init.sql"><img src="https://img.shields.io/badge/PostgreSQL-schema-FFCDB8?style=flat-square&labelColor=17121F&logo=postgresql&logoColor=FFCDB8" alt="PostgreSQL schema"></a>
-  <a href="compose.yml"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Checked with Flox"></a>
+  <a href="../compose.yaml"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
+  <a href="../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Checked with Flox"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
@@ -20,27 +20,17 @@ This is the PostgreSQL database.
 
 ## Docker
 
-Create the docker network `DCP`:
+The [main README](../README.md) starts the database with the rest of the system. To start it alone, on port 9998 of this computer only:
 
 ```bash
-docker network create dcp
+docker compose up -d db
 ```
 
-Create a `.env` file next to `compose.yml` with the database password (it is not committed):
-
-```bash
-POSTGRES_PASSWORD=<choose a password>
-```
-
-Start the docker container (it publishes port 9998 on 127.0.0.1 only):
-
-```bash
-docker compose down -v && docker compose up
-```
+The tables are made once, when the database is new. `docker compose down -v` deletes the whole local system's data, and the next start makes the tables again.
 
 ## Scheduled jobs
 
-The [API service](https://github.com/daily-coding-problem/api-service) runs the jobs listed in the `cron_jobs`
+The [API service](../services/api) runs the jobs listed in the `cron_jobs`
 table. A new database starts all of them switched off, so no daily email is sent and no old records are
 deleted until you switch them on.
 
@@ -53,7 +43,7 @@ deleted until you switch them on.
 With the container running, switch one job on by name:
 
 ```bash
-docker compose exec postgres psql -U nicholas -d postgres \
+docker compose exec db psql -U dcp -d dcp \
   -c "UPDATE cron_jobs SET enabled = TRUE WHERE name = 'Send Daily Coding Problems';"
 ```
 
@@ -69,7 +59,7 @@ The checks use a throwaway PostgreSQL 17 that listens on 127.0.0.1 and is delete
 [Flox](https://flox.dev) and [Bellows](https://github.com/cinderwood-labs/bellows). After committing, run:
 
 ```bash
-bellows verify --repository daily-coding-problem/database --base origin/main --profile local
+bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local
 ```
 
 ## License

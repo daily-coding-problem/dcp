@@ -14,7 +14,7 @@
   <a href="emails"><img src="https://img.shields.io/badge/React%20Email-templates-FFCDB8?style=flat-square&labelColor=17121F&logo=react&logoColor=FFCDB8" alt="Templates in React Email"></a>
   <a href="jest.config.js"><img src="https://img.shields.io/badge/Jest-tests-FFCDB8?style=flat-square&labelColor=17121F&logo=jest&logoColor=FFCDB8" alt="Tested with Jest"></a>
   <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
+  <a href="../../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
@@ -50,15 +50,15 @@ The solution is HTML. Code in `<pre><code class="language-python">`, which is wh
 
 The email names its difficulty and number, and keeps the topics for the solution, because a topic such as "Hash Table" gives the approach away.
 
-The unsubscribe link is marked `rel="unsubscribe"`. The [mail service](https://github.com/daily-coding-problem/mail-service) reads its address from there for the mail app's own unsubscribe button, so keep the mark when you change the footer.
+The unsubscribe link is marked `rel="unsubscribe"`. The [mail service](../../services/mail) reads its address from there for the mail app's own unsubscribe button, so keep the mark when you change the footer.
 
 ## Installation
 
 Clone the repository.
 
 ```bash
-git clone https://github.com/daily-coding-problem/email-service.git
-cd email-service
+git clone https://github.com/daily-coding-problem/dcp.git
+cd dcp/services/email
 ```
 
 Install the dependencies.
@@ -79,19 +79,7 @@ Open [http://localhost:3000](http://localhost:3000) to access the service.
 
 ### Docker
 
-Build the Docker image.
-
-```bash
-docker compose build
-```
-
-Run the Docker container.
-
-```bash
-docker compose up
-```
-
-The compose file publishes port 3000 on `127.0.0.1` only, so the service answers on this computer and not on the network.
+The [main README](../../README.md) starts this service with the rest of the system. It is reachable only by the other services there.
 
 ### Rate limit
 
@@ -102,7 +90,7 @@ Each IP address may make 100 requests to the service every 15 minutes. A request
 Run the checks with [Bellows](https://github.com/cinderwood-labs/bellows), which reads `.bellows.yml`:
 
 ```sh
-bellows verify --repository daily-coding-problem/email-service --base origin/main --profile local
+bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local
 ```
 
 The command installs the dependencies with `pnpm install --frozen-lockfile`, then runs the Jest tests with `pnpm test`. The tests run on Node 18 from the Flox environment in `.flox/`. It needs Bellows and Flox installed on your computer.

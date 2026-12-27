@@ -11,7 +11,7 @@ repository's Flox environment provides.
 ```sh
 cd brand/source
 npm ci
-CHROME=/path/to/chrome flox activate -d ../.. -- npm run build
+CHROME=/path/to/chrome flox activate -- npm run build
 ```
 
 `avatar.png` is the organization's mark. Geist Mono comes from the `@fontsource-variable` package and Libre Franklin from `LibreFranklin.ttf`, both

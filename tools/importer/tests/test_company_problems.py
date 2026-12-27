@@ -11,7 +11,7 @@ import main
 from database.database import Database
 from tests.test_company_timeframe import SIGNED_OUT_USER
 
-# The schema in https://github.com/daily-coding-problem/database has only these.
+# The schema in database/init.sql has only these.
 PUBLISHED_TABLES = {"problems", "study_plans", "study_plan_problems"}
 
 # leetcode.com/graphql's replies for the first two questions of a public list,

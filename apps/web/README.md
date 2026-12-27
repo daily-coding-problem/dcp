@@ -16,7 +16,7 @@
   <a href="tailwind.config.js"><img src="https://img.shields.io/badge/Tailwind%20CSS-styles-FFCDB8?style=flat-square&labelColor=17121F&logo=tailwindcss&logoColor=FFCDB8" alt="Styled with Tailwind CSS"></a>
   <a href="lib/supabase"><img src="https://img.shields.io/badge/Supabase-accounts-FFCDB8?style=flat-square&labelColor=17121F&logo=supabase&logoColor=FFCDB8" alt="Accounts in Supabase"></a>
   <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
+  <a href="../../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
@@ -50,8 +50,8 @@ This project is a full-stack application built with Next.js and Tailwind CSS.
 Clone the repository.
 
 ```bash
-git clone https://github.com/daily-coding-problem/frontend.git
-cd frontend
+git clone https://github.com/daily-coding-problem/dcp.git
+cd dcp/apps/web
 ```
 
 Install the dependencies.
@@ -60,7 +60,7 @@ Install the dependencies.
 pnpm install
 ```
 
-Create a `.env` file in the root directory and add the environment variables found in [`.env.example`](/.env.example).
+Create a `.env` file in this folder and add the environment variables found in [`.env.example`](.env.example).
 
 ## Usage
 
@@ -74,27 +74,11 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ### Docker
 
-Create the `.env` file from [Installation](#installation) first: the build fails without the two `NEXT_PUBLIC_SUPABASE_` settings. `pnpm install` is not needed. The build writes those two settings into the pages, so build again after changing them.
-
-Build the Docker image.
-
-```bash
-docker compose build
-```
-
-Run the Docker container.
-
-```bash
-docker compose up
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
-
-Inside the container, `localhost` is the container itself, so the example `API_SERVICE` and `MAIL_SERVICE` addresses do not reach services on your computer. With Docker Desktop, set them to `http://host.docker.internal:8080` and `http://host.docker.internal:8081`.
+The [main README](../../README.md) starts the site with everything it needs. The build writes the two `NEXT_PUBLIC_SUPABASE_` settings into the pages, so build again after changing them. It takes them from the build arguments of the same names, or from `.env`, and fails without them.
 
 ### Sample problem
 
-The home page shows a random problem from the [mail service](https://github.com/daily-coding-problem/mail-service). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service limits sample renders to 100 per 15 minutes for each network address, and the site's server makes every request from one address. Daily emails are not counted against that limit.
+The home page shows a random problem from the [mail service](../../services/mail). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service limits sample renders to 100 per 15 minutes for each network address, and the site's server makes every request from one address. Daily emails are not counted against that limit.
 
 ### Sign-up limit
 
@@ -112,7 +96,7 @@ The counts are kept in the memory of the running site. A restart clears them, an
 The tests in `test/` cover the sign-up routes and the home page's sample problem, and call nothing outside your computer. Checks do not run on a hosted service. The maintainers run them locally with Bellows, a local check runner. Run this from a committed change. It needs Bellows and [Flox](https://flox.dev) installed:
 
 ```bash
-bellows verify --repository daily-coding-problem/frontend --base origin/main --profile local
+bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local
 ```
 
 It installs with the frozen lockfile, type checks, runs the tests, and builds the production site on Node 18 inside the Flox environment in `.flox/`, using placeholder Supabase settings.

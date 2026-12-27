@@ -12,11 +12,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The tables live in the database repository; this is the commit the banner was drawn with.
-schema=https://raw.githubusercontent.com/daily-coding-problem/database/5abead9ea6ace04fef1cd8d12b28072dfad57a03/init.sql
-curl -sSf "$schema" -o "$work/init.sql"
-
-git -C "$root" submodule update --init
 (cd "$root" && flox activate -- env POETRY_VIRTUALENVS_CREATE=true POETRY_VIRTUALENVS_IN_PROJECT=true \
   UV_PYTHON_INSTALL_DIR=.uv-python uvx --managed-python --python 3.9 poetry@1.8.5 install --no-root)
 
@@ -33,7 +28,7 @@ if ! pg_ctl -D "$work/data" -w -l "$work/postgres.log" \
   exit 1
 fi
 createdb "$PGDATABASE"
-PGOPTIONS='-c client_min_messages=warning' psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --file "$work/init.sql"
+PGOPTIONS='-c client_min_messages=warning' psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --file "$root/../../database/init.sql"
 
 bash "$src/capture.sh" "$work"
 

@@ -1,6 +1,6 @@
 # Banner source
 
-`brand/banner.png` and `brand/banner.gif` are drawn from the API's own answers. To draw them again, from the repository root:
+`brand/banner.png` and `brand/banner.gif` are drawn from the API's own answers. To draw them again, from `services/api`:
 
 ```sh
 npm ci --prefix brand/source

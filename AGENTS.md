@@ -1,0 +1,19 @@
+# Agent notes
+
+The whole Daily Coding Problem system. [README.md](README.md) lists the folders and how to start it. Each folder's own README covers its settings.
+
+## Checks
+
+There are no hosted workflows. Do not add `.github/workflows`. Before each push, after committing:
+
+1. `bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local` runs every part's own tests in the Flox environment in `.flox/`.
+2. `docker compose up --build -d` and then `docker compose run --build --rm journey` runs the 15-step test of the whole system. Bellows does not run this one.
+
+To run one part's checks alone, use its commands from `.bellows.yml`, for example `flox activate -- bash scripts/in.sh services/email pnpm test`.
+
+## Rules
+
+- Never point a check or the local system at a live database or a real Resend, OpenAI or ZeroBounce account. No check calls them.
+- Never commit a real key or an `.env` file. The passwords in `compose.yaml` are made up.
+- `services/mail` must keep `ENVIRONMENT: production` in `compose.yaml`: in any other environment it sends every email to one fixed address.
+- `database/init.sql` and `services/api/src/main/resources/schema.sql` both describe the tables. Change them together.

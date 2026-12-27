@@ -14,7 +14,7 @@
   <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot%203-server-FFCDB8?style=flat-square&labelColor=17121F&logo=springboot&logoColor=FFCDB8" alt="Runs on Spring Boot 3"></a>
   <a href="pom.xml"><img src="https://img.shields.io/badge/Maven-build-FFCDB8?style=flat-square&labelColor=17121F&logo=apachemaven&logoColor=FFCDB8" alt="Built with Maven"></a>
   <a href="Dockerfile"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
-  <a href=".flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
+  <a href="../../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
@@ -41,18 +41,17 @@ Mail Service a modular service that sends emails to users.
 
 Before you begin, ensure you have met the following requirements:
 
-- Docker and Docker Compose installed on your machine.
 - Java 22 or higher installed on your machine.
 - Maven installed on your machine.
-- [PostgreSQL database](https://github.com/daily-coding-problem/database).
+- [PostgreSQL database](../../database).
 
 ## Installation
 
 **Clone the Repository**
 
 ```sh
-git clone https://github.com/daily-coding-problem/mail-service.git
-cd mail-service
+git clone https://github.com/daily-coding-problem/dcp.git
+cd dcp/services/mail
 ```
 
 **Install Dependencies**
@@ -61,27 +60,11 @@ cd mail-service
 mvn -ntp dependency:go-offline
 ```
 
-**Setup Docker**
-
-If you would like to use Docker, ensure Docker and Docker Compose are installed on your machine. If not, follow the installation guides for [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/).
-
-**Build Docker Images**
-
-```sh
-docker compose build mail-service
-```
-
-**Create the Network**
-
-```sh
-docker network create dcp
-```
-
 ## Configuration
 
 **Environment Variables**
 
-Create a `.env` file in the project root with the content found in the [`.env.example`](/.env.example) file.
+The settings are listed in [`.env.example`](.env.example). `mvn spring-boot:run` does not read a `.env` file, so export them in your shell. In Docker, [`compose.yaml`](../../compose.yaml) sets them.
 
 **Service Token**
 
@@ -103,13 +86,9 @@ When the email's HTML has a link marked `rel="unsubscribe"` with an `https` addr
 
 ## Usage
 
-Start the service with Docker:
+Start the whole system with Docker, as the [main README](../../README.md) shows, and follow this service with `docker compose logs -f mail`.
 
-```sh
-docker compose up -d mail-service && docker compose logs -f mail-service
-```
-
-Or without Docker:
+Or start this service alone, without Docker:
 
 ```sh
 mvn spring-boot:run
@@ -119,10 +98,10 @@ mvn spring-boot:run
 
 Maven runs the tests and packages the project with Temurin 22. The tests start the service without a database or any outside service, using made-up values, so they make no paid or real calls. Run them with `mvn test`.
 
-The check runs locally with Bellows, the local check runner the maintainers use, inside this repository's Flox environment. There are no hosted workflows. Anyone else can run the same build with `mvn clean package` on Java 22. Run the maintainers' check before each push:
+The check runs locally with Bellows, the local check runner the maintainers use, inside the repository's Flox environment. There are no hosted workflows. Anyone else can run the same build with `mvn clean package` on Java 22. Run the maintainers' check before each push:
 
 ```sh
-bellows verify --repository daily-coding-problem/mail-service --base origin/main --profile local
+bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local
 ```
 
 ## License
