@@ -1,6 +1,7 @@
 # The whole of Daily Coding Problem, on this computer only.
 #   docker compose up --build                   start everything
 #   docker compose run --build --rm journey     test it from sign-up to unsubscribe
+#   docker compose run --build --rm behavior    test the rules: who gets what, failed sends, access
 # Nothing here reaches Resend, OpenAI or ZeroBounce: local/standins answers in their place.
 # Every password and token below is made up, for local use only.
 name: dcp
@@ -97,9 +98,8 @@ services:
     ports: ["127.0.0.1:${INBOX_PORT:-8025}:8025"]
 
   standins:
-    image: node:22-alpine
-    command: node /app/server.js
-    volumes: ["./local/standins:/app:ro", "certs:/certs:ro"]
+    build: local/standins
+    volumes: ["certs:/certs:ro"]
     networks:
       default: { aliases: [api.resend.com, api.openai.com, api.zerobounce.net] }
     depends_on:
@@ -127,6 +127,20 @@ services:
       PGUSER: dcp
       PGPASSWORD: local-only
     depends_on: [web, api, mail, chatgpt, inbox]
+
+  behavior:
+    profiles: [test]
+    build: local/behavior
+    environment:
+      API: http://api:8080
+      INBOX: http://inbox:8025
+      STANDINS: http://standins:8000
+      TOKEN: local-only-token
+      PGHOST: db
+      PGDATABASE: dcp
+      PGUSER: dcp
+      PGPASSWORD: local-only
+    depends_on: [api, mail, chatgpt, email, inbox, standins]
 
   # Brings in problems from LeetCode. Needs your LeetCode cookies in .env: see tools/importer/README.md.
   importer:

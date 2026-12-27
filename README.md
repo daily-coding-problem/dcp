@@ -44,7 +44,15 @@ One command follows a new subscriber through the running system in 15 steps, fro
 docker compose run --build --rm journey
 ```
 
-After changing a service, run `docker compose up --build -d` first so the test uses your change.
+A second command tests the rules one by one: who gets which problem, solutions, failed sends, unsubscribing and access.
+
+```sh
+docker compose run --build --rm behavior
+```
+
+A test marked `KNOWN BUG` describes a rule the system breaks today, and does not fail the run. The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
+
+After changing a service, run `docker compose up --build -d` first so the tests use your change.
 
 Each part also has its own tests. The maintainers run all of them with [Bellows](https://github.com/cinderwood-labs/bellows), a local check runner, and [Flox](https://flox.dev), which provides the tools. Commit first, then run:
 
@@ -63,7 +71,7 @@ bellows verify --repository daily-coding-problem/dcp --base origin/main --profil
 | [`services/chatgpt`](services/chatgpt) | Asks OpenAI for solutions (Spring Boot) |
 | [`database`](database) | The tables and their access rules (PostgreSQL) |
 | [`tools/importer`](tools/importer) | Brings in problems and study plans from LeetCode (Python) |
-| [`local`](local) | What only the local system needs: stand-ins, sample study plan and the journey test |
+| [`local`](local) | What only the local system needs: stand-ins, sample study plan and the tests of the whole system |
 
 ## License
 
