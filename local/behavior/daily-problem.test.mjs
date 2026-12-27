@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-	addToPlan, clearPlannedAnswers, failure, knownBug, lastEmailTo, newPlan, newProblem, newSubscriber, OPENAI, planAnswers,
+	addToPlan, clearPlannedAnswers, failure, lastEmailTo, newPlan, newProblem, newSubscriber, OPENAI, planAnswers,
 	problemEmail, requestsTo, RESEND, runDailyJob, sentRecords, sentYesterday, solutionEmail, sql, subjectsTo, timePasses, useSystem,
 } from './support.mjs';
 
@@ -66,7 +66,7 @@ describe('Who gets which problem', () => {
 		assert.deepEqual(sentRecords(reader), [`${problem.title} PROBLEM_SENT`]);
 	});
 
-	// More than the services read at once (100), and enough to pass Resend's limit of 10 requests a second.
+	// Enough to pass Resend's limit of 10 requests a second.
 	test('a mailing to 105 subscribers reaches each once, from our address, at no more than 10 a second', async () => {
 		const problem = newProblem();
 		const plan = newPlan(problem);
@@ -79,7 +79,7 @@ describe('Who gets which problem', () => {
 		assert.ok(times.slice(10).every((time, i) => time - times[i] >= 1000), 'more than 10 in a second');
 	});
 
-	knownBug('a second run on the same day does not send a second problem', 'every run sends the next problem', async () => {
+	test('a second run on the same day does not send a second problem', async () => {
 		const reader = newSubscriber({ plans: [newPlan(newProblem(), newProblem())] });
 		await runDailyJob();
 		await runDailyJob();
@@ -152,28 +152,28 @@ describe('Solutions', () => {
 		assert.deepEqual(await subjectsTo(reader), [solutionEmail(problem)]);
 	});
 
-	knownBug('an empty answer is not sent as a solution', 'an email saying "Failed to generate solution." is sent and recorded', async () => {
+	test('an empty answer is not sent as a solution', async () => {
 		const { problem, reader } = dueForSolution();
 		await planAnswers(OPENAI, problem.title, Array(20).fill(reply('')));
 		await runDailyJob();
 		assert.deepEqual(await subjectsTo(reader), []);
 	});
 
-	knownBug('a solution written without any formatting is still in the email', 'the solution email leaves with no solution in it', async () => {
+	test('a solution written without any formatting is still in the email', async () => {
 		const { problem, reader } = dueForSolution();
 		await planAnswers(OPENAI, problem.title, [reply('Keep a running total and return it.')]);
 		await runDailyJob();
 		assert.ok((await lastEmailTo(reader)).includes('Keep a running total'), 'the solution is missing');
 	});
 
-	knownBug('a solution cut off part-way is not saved for everyone', 'the part is saved and sent to every premium subscriber', async () => {
+	test('a solution cut off part-way is not saved for everyone', async () => {
 		const { problem } = dueForSolution();
 		await planAnswers(OPENAI, problem.title, Array(20).fill(reply('Use a **map**. First, take each', 'length')));
 		await runDailyJob();
 		assert.equal(sql('select solution from leetcode.problems where id = :id', { id: problem.id }), '');
 	});
 
-	knownBug('the last solution still arrives when a run comes just short of a day later', 'the plan is marked finished and the solution never comes', async () => {
+	test('the last solution still arrives when a run comes just short of a day later', async () => {
 		const problem = newProblem();
 		const reader = newSubscriber({ plans: [newPlan(problem)], premium: true });
 		await runDailyJob();

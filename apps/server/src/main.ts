@@ -28,7 +28,7 @@ const dailyEmail = new DailyEmail({
 const jobs = new Jobs(database, dailyEmail, subscribers);
 const scheduled = await jobs.schedule();
 const app = createApp({ ...settings, problems, subscribers, signUps, dailyEmail, jobs });
-const server = serve({ fetch: app.fetch, port: settings.port }, ({ port }) => log(`Listening on port ${port}.`));
+const server = serve({ fetch: app.fetch, port: settings.port, hostname: settings.host }, ({ port }) => log(`Listening on port ${port}.`));
 
 // Docker stops a container 10 seconds after asking it to. That is enough to record the emails already asked for, which
 // would otherwise be sent again. The subscribers not reached yet get theirs from the next mailing.

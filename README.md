@@ -2,7 +2,7 @@
 
 # Daily Coding Problem
 
-Sign up with an email address and get one coding interview problem a day. This repository holds the whole system: the website, the services that write and send the emails, the database and the tool that imports problems.
+Sign up with an email address and get one coding interview problem a day. This repository holds the whole system: the website, the server that writes and sends the emails, the database and the tool that imports problems.
 
 ## Run it on your computer
 
@@ -50,17 +50,9 @@ A second command tests the rules one by one: who gets which problem, solutions, 
 docker compose run --build --rm behavior
 ```
 
-A test marked `KNOWN BUG` describes a rule the Java services break, and does not fail the run. The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
+The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
 
-After changing a service, run `docker compose up --build -d` first so the tests use your change.
-
-A [new TypeScript server](apps/server) is ready to replace the four services, but the commands above still start the services. To use the new server instead, add the same two files to any of them:
-
-```sh
-docker compose -f compose.yaml -f compose.typescript.yaml up --build
-```
-
-It keeps the rules the Java services break, so against it a `KNOWN BUG` test must pass.
+After changing the website or the server, run `docker compose up --build -d` first so the tests use your change.
 
 Each part also has its own tests. The maintainers run all of them with [Bellows](https://github.com/cinderwood-labs/bellows), a local check runner, and [Flox](https://flox.dev), which provides the tools. Commit first, then run:
 
@@ -73,11 +65,7 @@ bellows verify --repository daily-coding-problem/dcp --base origin/main --profil
 | Folder | What it does |
 | :--- | :--- |
 | [`apps/web`](apps/web) | The website: curriculum, sample problem and sign-up (Next.js) |
-| [`apps/server`](apps/server) | The new server that does the work of the four services below (TypeScript) |
-| [`services/api`](services/api) | Subscribers, problems, study plans and the daily job (Spring Boot) |
-| [`services/mail`](services/mail) | Chooses what an email says and sends it (Spring Boot) |
-| [`services/email`](services/email) | Turns a problem into a finished HTML email (Express, React) |
-| [`services/chatgpt`](services/chatgpt) | Asks OpenAI for solutions (Spring Boot) |
+| [`apps/server`](apps/server) | Subscribers, problems, the daily email and solutions (TypeScript) |
 | [`database`](database) | The tables and their access rules (PostgreSQL) |
 | [`tools/importer`](tools/importer) | Brings in problems and study plans from LeetCode (Python) |
 | [`local`](local) | What only the local system needs: stand-ins, sample study plan and the tests of the whole system |

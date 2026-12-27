@@ -6,15 +6,6 @@
 # Every password and token below is made up, for local use only.
 name: dcp
 
-x-java: &java
-  JAVA_TOOL_OPTIONS: -Xmx384m -Djavax.net.ssl.trustStore=/certs/trust.p12 -Djavax.net.ssl.trustStorePassword=local-only
-  DB_HOST: db
-  DB_PORT: 5432
-  DB_NAME: dcp
-  DB_USERNAME: dcp
-  DB_PASSWORD: local-only
-  DCP_SERVICE_TOKEN: local-only-token
-
 services:
   web:
     build:
@@ -25,7 +16,6 @@ services:
         NEXT_PUBLIC_SUPABASE_ANON_KEY: local-only
     environment:
       API_SERVICE: http://api:8080
-      MAIL_SERVICE: http://mail:8081
       ZEROBOUNCE_API_KEY: local-only
       NODE_EXTRA_CA_CERTS: /certs/ca.pem
       # Lets the journey test sign up as a new visitor each time, past the daily sign-up limit.
@@ -35,50 +25,30 @@ services:
     depends_on:
       certs: { condition: service_completed_successfully }
       api: { condition: service_started }
-      mail: { condition: service_started }
 
   api:
-    build: { context: services/api, args: { APP_NAME: APIService } }
+    build: apps/server
     environment:
-      <<: *java
-      MAIL_SERVICE_URL: http://mail:8081
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: dcp
+      DB_USERNAME: dcp
+      DB_PASSWORD: local-only
+      DCP_SERVICE_TOKEN: local-only-token
+      # In any other environment the server sends every email to one fixed address instead of the subscriber.
+      ENVIRONMENT: production
+      PUBLIC_URL: http://localhost:${API_PORT:-8080}
+      RESEND_API_KEY: local-only
+      DEFAULT_FROM_MAIL_ID: Daily Coding Problem <daily@dcp.test>
+      AI_PROVIDER: openai
+      OPENAI_API_KEY: local-only
+      NODE_EXTRA_CA_CERTS: /certs/ca.pem
     volumes: ["certs:/certs:ro"]
     ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
     depends_on:
       certs: { condition: service_completed_successfully }
       db: { condition: service_healthy }
-
-  mail:
-    build: { context: services/mail, args: { APP_NAME: MailService } }
-    environment:
-      <<: *java
-      API_SERVICE_URL: http://api:8080
-      EMAIL_SERVICE_URL: http://email:3000
-      CHATGPT_SERVICE_URL: http://chatgpt:8082
-      RESEND_API_KEY: local-only
-      DEFAULT_FROM_MAIL_ID: Daily Coding Problem <daily@dcp.test>
-      # In any other environment the service sends every email to one fixed address instead of the subscriber.
-      ENVIRONMENT: production
-    volumes: ["certs:/certs:ro"]
-    depends_on:
-      certs: { condition: service_completed_successfully }
       standins: { condition: service_started }
-      chatgpt: { condition: service_started }
-      email: { condition: service_started }
-
-  chatgpt:
-    build: { context: services/chatgpt, args: { APP_NAME: ChatGPTService } }
-    environment:
-      <<: *java
-      CHATGPT_API_KEY: local-only
-    volumes: ["certs:/certs:ro"]
-    depends_on:
-      certs: { condition: service_completed_successfully }
-
-  email:
-    build: services/email
-    environment:
-      REACT_APP_API_SERVICE: http://localhost:${API_PORT:-8080}/api/v1/subscriptions
 
   db:
     image: postgres:17-alpine
@@ -88,7 +58,7 @@ services:
       - db:/var/lib/postgresql/data
       # Read once, when the database is new. "docker compose down -v" starts it again.
       - ./database/init.sql:/docker-entrypoint-initdb.d/1-tables.sql:ro
-      - ./services/mail/brand/source/seed.sql:/docker-entrypoint-initdb.d/2-sample-problems.sql:ro
+      - ./local/sample-problems.sql:/docker-entrypoint-initdb.d/2-sample-problems.sql:ro
       - ./local/study-plan.sql:/docker-entrypoint-initdb.d/3-study-plan.sql:ro
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U dcp -h 127.0.0.1"], interval: 2s, retries: 30 }
 
@@ -108,8 +78,8 @@ services:
 
   # Makes a certificate for the stand-ins, trusted only by the containers here.
   certs:
-    image: openjdk:22-jdk-slim
-    command: sh /make.sh
+    image: alpine/openssl:3.5.10
+    entrypoint: sh /make.sh
     volumes: ["certs:/certs", "./local/certs/make.sh:/make.sh:ro"]
 
   journey:
@@ -119,14 +89,12 @@ services:
       WEB: http://web:3000
       API: http://api:8080
       INBOX: http://inbox:8025
-      MAIL: http://mail:8081
-      CHATGPT: http://chatgpt:8082
       TOKEN: local-only-token
       PGHOST: db
       PGDATABASE: dcp
       PGUSER: dcp
       PGPASSWORD: local-only
-    depends_on: [web, api, mail, chatgpt, inbox]
+    depends_on: [web, api, inbox]
 
   behavior:
     profiles: [test]
@@ -140,7 +108,7 @@ services:
       PGDATABASE: dcp
       PGUSER: dcp
       PGPASSWORD: local-only
-    depends_on: [api, mail, chatgpt, email, inbox, standins]
+    depends_on: [api, inbox, standins]
 
   # Brings in problems from LeetCode. Needs your LeetCode cookies in .env: see tools/importer/README.md.
   importer:

@@ -78,7 +78,7 @@ The [main README](../../README.md) starts the site with everything it needs. The
 
 ### Sample problem
 
-The home page shows a random problem from the [mail service](../../services/mail). The site's server asks for it at `MAIL_SERVICE`, so that address must be reachable from the server, not from visitors' browsers. Visitors share one sample for five minutes, because the mail service limits sample renders to 100 per 15 minutes for each network address, and the site's server makes every request from one address. Daily emails are not counted against that limit.
+The home page shows a random problem from the [server](../server). The site asks for it, and passes sign-ups on, at `API_SERVICE`, so that address must be reachable from where the site runs, not from visitors' browsers. Visitors share one sample for five minutes.
 
 ### Sign-up limit
 

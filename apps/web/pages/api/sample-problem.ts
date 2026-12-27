@@ -1,8 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-// The mail service limits sample renders to 100 per 15 minutes for each network address, and this server makes
-// every request from one address, so a request for every visit would use up that limit. Visitors within this
-// time share one sample instead. Daily emails are not counted against the limit.
+// Visitors within this time share one sample, so a crowd asks the server for it once.
 const HELD_FOR = 5 * 60 * 1000;
 
 const FAILED = `<!DOCTYPE html>
@@ -16,7 +14,7 @@ const FAILED = `<!DOCTYPE html>
 let held: { sample: Promise<string>; ends: number } | undefined;
 
 async function fetchSample(): Promise<string> {
-	const response = await fetch(`${process.env.MAIL_SERVICE}/api/v1/mail/problem/random`, {
+	const response = await fetch(`${process.env.API_SERVICE}/api/v1/mail/problem/random`, {
 		signal: AbortSignal.timeout(10_000),
 	});
 

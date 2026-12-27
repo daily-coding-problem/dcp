@@ -27,6 +27,7 @@ export function readSettings(env: NodeJS.ProcessEnv) {
 
 	return {
 		port: Number(value('PORT') ?? 8080),
+		host: value('HOST'),
 		database: {
 			host: value('DB_HOST') ?? 'localhost',
 			port: Number(value('DB_PORT') ?? 9998),

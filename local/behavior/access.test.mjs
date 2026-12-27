@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { api, authorized, knownBug, newProblem, newSubscriber, sql, useSystem } from './support.mjs';
+import { api, authorized, newProblem, newSubscriber, sql, useSystem } from './support.mjs';
 
 useSystem();
 const refused = (response) => assert.ok([401, 403].includes(response.status), `${response.url} answered ${response.status}`);
@@ -43,7 +43,7 @@ describe('Access', () => {
 		assert.equal((await api('/jobs/cron/run/no_such_job', { headers: authorized })).status, 400);
 	});
 
-	knownBug('visitors cannot read a premium solution', 'the public problem address includes the stored solution', async () => {
+	test('visitors cannot read a premium solution', async () => {
 		const { slug, title } = newProblem({ solution: 'The paid answer' });
 		const answer = await (await api(`/problems/${slug}`)).text();
 		if (!answer.includes(title)) throw new Error('the problem itself was not served');

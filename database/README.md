@@ -16,9 +16,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
-This is the PostgreSQL database. [`init.sql`](init.sql) describes its tables. The local system and the API service's tests both load it.
+This is the PostgreSQL database. [`init.sql`](init.sql) describes its tables. The local system and the server's tests both load it.
 
-The services must connect as the tables' owner. Visitor roles, which a hosted database can let use the tables, see no rows and can add none.
+The server must connect as the tables' owner. Visitor roles, which a hosted database can let use the tables, see no rows and can add none.
 
 ## Docker
 
@@ -32,7 +32,7 @@ The tables are made once, when the database is new. `docker compose down -v` del
 
 ## Scheduled jobs
 
-The [API service](../services/api) runs the jobs listed in the `cron_jobs`
+The [server](../apps/server) runs the jobs listed in the `cron_jobs`
 table. A new database starts all of them switched off, so no daily email is sent and no old records are
 deleted until you switch them on.
 
@@ -49,10 +49,10 @@ docker compose exec db psql -U dcp -d dcp \
   -c "UPDATE cron_jobs SET enabled = TRUE WHERE name = 'Send Daily Coding Problems';"
 ```
 
-To switch all three on, leave out the `WHERE` clause. `enabled = FALSE` switches a job off again. The API
-service reads the setting at each scheduled run, so it needs no restart.
+To switch all three on, leave out the `WHERE` clause. `enabled = FALSE` switches a job off again. The
+server reads the setting at each scheduled run, so it needs no restart.
 
-The setting covers scheduled runs only: a job requested from the API service with its service token runs even
+The setting covers scheduled runs only: a job requested from the server with its token runs even
 while switched off. `docker compose down -v` deletes the database, and the new one starts with the jobs off.
 
 ## Tests

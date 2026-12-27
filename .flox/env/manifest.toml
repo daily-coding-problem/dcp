@@ -6,18 +6,9 @@ nodejs.pkg-path = "nodejs_18"
 nodejs.pkg-group = "node"
 pnpm.pkg-path = "pnpm_10"
 pnpm.pkg-group = "pnpm"
-jdk.pkg-path = "temurin-bin-22"
-jdk.pkg-group = "jdk"
-maven.pkg-path = "maven"
-maven.pkg-group = "maven"
 postgresql.pkg-path = "postgresql_17"
 postgresql.pkg-group = "postgres"
 uv.pkg-path = "uv"
-
-[hook]
-on-activate = """
-export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$FLOX_ENV/bin/java")")")"
-"""
 
 [options]
 systems = ["aarch64-darwin", "aarch64-linux", "x86_64-linux"]

@@ -1,4 +1,4 @@
-// Intent: a visitor can subscribe from the site; it shows success only when the api-service accepted the
+// Intent: a visitor can subscribe from the site; it shows success only when the server accepted the
 // sign-up, says clearly when it did not, and never shows whether an address was already known.
 // Intent: one visitor cannot repeatedly call the email check or sign-up, spending ZeroBounce credits or
 // signing up other people's addresses in bulk, and a checked address is never written to the server log.
@@ -13,7 +13,7 @@ const verifyEmail = site.load('pages/api/verify-email.ts');
 const FAILED = { message: 'We could not sign you up. Please try again later.' };
 const LIMITED = { message: 'Too many sign-ups from your network. Please try again tomorrow.' };
 
-// The api-service stand-in: a real server, so the address and body the route sends are what is read
+// The server stand-in: a real server, so the address and body the route sends are what is read
 let answer;
 let received;
 const service = http.createServer((req, res) => {

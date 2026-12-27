@@ -147,7 +147,7 @@ CREATE INDEX idx_user_seen_problems_user_id ON user_seen_problems (user_id);
 CREATE INDEX idx_user_seen_problems_problem_id ON user_seen_problems (problem_id);
 CREATE INDEX idx_cron_jobs_name ON cron_jobs (name);
 
--- Row level security with no policies: only the tables' owner, which the services connect as, reads or writes.
+-- Row level security with no policies: only the tables' owner, which the server connects as, reads or writes.
 -- A hosted database can grant its visitor roles the tables themselves, so this is what keeps them out.
 ALTER TABLE leetcode.problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leetcode.study_plans ENABLE ROW LEVEL SECURITY;

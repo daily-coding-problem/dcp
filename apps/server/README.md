@@ -1,16 +1,14 @@
 # Server
 
-One TypeScript server for everything behind the website: sign-up, the daily email, solutions and unsubscribing. It does the work of the four services in [`services`](../../services) and is meant to replace them.
+One TypeScript server for everything behind the website: sign-up, the daily email, solutions and unsubscribing.
 
 ## Run it
 
-From the top of the repository, with nothing real behind it:
+The [main README](../../README.md#run-it-on-your-computer) starts it with everything it needs, and nothing real behind it. After a change, run this from the top of the repository:
 
 ```sh
-docker compose -f compose.yaml -f compose.typescript.yaml up --build
+docker compose up --build -d api
 ```
-
-The addresses are the same as in the [main README](../../README.md#run-it-on-your-computer). This system has a database of its own, so stop the other one first or choose other ports.
 
 ## Choose who writes the solutions
 
@@ -41,7 +39,7 @@ The server checks these when it starts, and stops with the name of one that is m
 | `CORS_ALLOWED_ORIGINS` | Websites whose pages may call the server, separated by commas. All, unless set |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | The PostgreSQL database, with the tables of [`database/init.sql`](../../database/init.sql) |
 | `DB_SSL` | `true` encrypts the database connection and checks its certificate. Set it for a database on another computer. The connection must be direct, not through a pooler in transaction mode, or two mailings can run at once |
-| `PORT` | 8080 unless set |
+| `PORT`, `HOST` | Where it listens: port 8080 on every address, unless set |
 
 ## Jobs
 
@@ -67,8 +65,4 @@ flox activate -- bash scripts/in.sh apps/server pnpm install --frozen-lockfile
 flox activate -- bash scripts/in.sh apps/server pnpm test
 ```
 
-The tests start a throwaway PostgreSQL and call nothing outside. The tests of the whole system run against this server too:
-
-```sh
-docker compose -f compose.yaml -f compose.typescript.yaml run --build --rm behavior
-```
+The tests start a throwaway PostgreSQL and call nothing outside. The [main README](../../README.md#test-it) has the tests of the whole system.
