@@ -26,7 +26,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mockingDetails;
 
 // Intent: the bug this fixes - a job disabled in cron_jobs while it was running was enabled again when the run ended.
-// Needs a database made from schema.sql, given by the DB_* variables.
+// Needs a database made from database/init.sql, given by the DB_* variables.
 @SpringBootTest
 // The test profile skips the security rules, and the test command passes it as a system property
 @TestPropertySource(properties = {"spring.profiles.active=", "DCP_SERVICE_TOKEN=made-up-secret"})
@@ -67,7 +67,7 @@ class PausedDuringARunTest {
 
 	@AfterEach
 	void disableTheJob() {
-		jdbc.update("UPDATE cron_jobs SET enabled = false WHERE name = ?", running); // as schema.sql leaves it
+		jdbc.update("UPDATE cron_jobs SET enabled = false WHERE name = ?", running); // as database/init.sql leaves it
 	}
 
 	@ParameterizedTest

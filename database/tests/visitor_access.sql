@@ -1,6 +1,5 @@
--- Checks that a visitor role cannot read or write the five subscriber tables,
--- while the connecting owner role still can, and cannot add a scheduled job, a
--- problem or a study plan (both bugs this repository had). Run after init.sql
+-- Checks that a visitor role cannot read any table or add to it, while the
+-- connecting owner role still can (visitors could do both once). Run after init.sql
 -- on an empty database. The visitor grants below mirror the defaults Supabase
 -- gives its anon role, so a missing row policy is what the checks exercise.
 
@@ -24,7 +23,13 @@ INSERT INTO leetcode.study_plans (slug, name, expected_number_of_problems, descr
 VALUES ('made-up-plan', 'Made-up plan', 1, 'Test data');
 
 INSERT INTO leetcode.problems (question_id, title, slug, difficulty)
-VALUES (9001, 'Made-up problem', 'made-up-problem', 'Easy');
+VALUES (9001, 'Made-up problem', 'made-up-problem', 'Easy'),
+       (9003, 'Made-up linked problem', 'made-up-linked-problem', 'Easy');
+
+INSERT INTO leetcode.study_plan_problems (study_plan_id, problem_id, category_name)
+SELECT p.id, pr.id, 'Made-up category'
+FROM leetcode.study_plans p, leetcode.problems pr
+WHERE p.slug = 'made-up-plan' AND pr.question_id = 9003;
 
 INSERT INTO users (email, timezone, is_subscribed, unsubscribe_token)
 VALUES ('made-up-subscriber@example.test', 'UTC', TRUE, 'made-up-token');
@@ -55,6 +60,8 @@ DO $$
 DECLARE
     subscriber_tables TEXT[] := ARRAY['users', 'user_subscriptions', 'user_study_plans',
                                       'user_study_plan_problems', 'user_seen_problems'];
+    other_tables TEXT[] := ARRAY['cron_jobs', 'leetcode.problems', 'leetcode.study_plans',
+                                 'leetcode.study_plan_problems'];
     t TEXT;
     stmt TEXT;
     n INTEGER;
@@ -81,11 +88,28 @@ BEGIN
         RAISE NOTICE 'PASS owner reads the seeded row from %', t;
     END LOOP;
 
+    FOREACH t IN ARRAY other_tables LOOP
+        EXECUTE format('SELECT count(*) FROM %s', t) INTO n;
+        IF n = 0 THEN
+            RAISE EXCEPTION 'owner reads no rows from %', t;
+        END IF;
+    END LOOP;
+
+    -- Every table, also ones added later: row level security is on and no policy opens it, for reading or changing.
+    SELECT string_agg(c.oid::regclass::TEXT, ', ') INTO stmt
+    FROM pg_class c
+    WHERE c.relkind IN ('r', 'p') AND c.relnamespace IN ('public'::regnamespace, 'leetcode'::regnamespace)
+      AND (NOT c.relrowsecurity OR EXISTS (SELECT FROM pg_policy WHERE polrelid = c.oid));
+    IF stmt IS NOT NULL THEN
+        RAISE EXCEPTION 'tables open to visitors: %', stmt;
+    END IF;
+    RAISE NOTICE 'PASS no table is open to visitors';
+
     SET ROLE visitor;
 
-    -- Visitor: no rows are readable from any subscriber table.
-    FOREACH t IN ARRAY subscriber_tables LOOP
-        EXECUTE format('SELECT count(*) FROM %I', t) INTO n;
+    -- Visitor: no rows are readable from any table. Problems hold the premium solutions.
+    FOREACH t IN ARRAY subscriber_tables || other_tables LOOP
+        EXECUTE format('SELECT count(*) FROM %s', t) INTO n;
         IF n <> 0 THEN
             RAISE EXCEPTION 'visitor reads % rows from %, expected 0', n, t;
         END IF;

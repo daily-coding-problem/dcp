@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mvn -B -ntp -q -DskipTests clean package
-bash scripts/with-postgres.sh -f src/main/resources/schema.sql bash brand/source/capture.sh
+bash scripts/with-postgres.sh -f ../../database/init.sql bash brand/source/capture.sh

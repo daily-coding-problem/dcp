@@ -78,7 +78,7 @@ public class SubscriptionService {
 		return true;
 	}
 
-	// The committed schemas create no study plans. leetcode-scraper's upsert on the slug fills this one in later
+	// database/init.sql creates no study plans. leetcode-scraper's upsert on the slug fills this one in later
 	private StudyPlan defaultPlan() {
 		StudyPlan plan = studyPlanRepository.findBySlug(DEFAULT_PLAN_SLUG);
 

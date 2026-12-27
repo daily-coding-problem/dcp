@@ -23,7 +23,7 @@ profiles:
       api-build:
         argv: [bash, scripts/in.sh, services/api, mvn, -B, -DskipTests, clean, package]
       api-test:
-        argv: [bash, scripts/in.sh, services/api, bash, scripts/with-postgres.sh, -f, src/main/resources/schema.sql, mvn, -B, test, -Dspring.profiles.active=test]
+        argv: [bash, scripts/in.sh, services/api, bash, scripts/with-postgres.sh, -f, ../../database/init.sql, mvn, -B, test, -Dspring.profiles.active=test]
         needs: [api-build]
       mail-build:
         argv: [bash, scripts/in.sh, services/mail, mvn, -B, clean, package]

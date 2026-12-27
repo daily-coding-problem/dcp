@@ -12,7 +12,7 @@
 <p>
   <a href="src"><img src="https://img.shields.io/badge/Java%2022-code-FFCDB8?style=flat-square&labelColor=17121F&logo=openjdk&logoColor=FFCDB8" alt="Written in Java 22"></a>
   <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot%203-server-FFCDB8?style=flat-square&labelColor=17121F&logo=springboot&logoColor=FFCDB8" alt="Runs on Spring Boot 3"></a>
-  <a href="src/main/resources/schema.sql"><img src="https://img.shields.io/badge/PostgreSQL-data-FFCDB8?style=flat-square&labelColor=17121F&logo=postgresql&logoColor=FFCDB8" alt="Data in PostgreSQL"></a>
+  <a href="../../database/init.sql"><img src="https://img.shields.io/badge/PostgreSQL-data-FFCDB8?style=flat-square&labelColor=17121F&logo=postgresql&logoColor=FFCDB8" alt="Data in PostgreSQL"></a>
   <a href="pom.xml"><img src="https://img.shields.io/badge/Maven-build-FFCDB8?style=flat-square&labelColor=17121F&logo=apachemaven&logoColor=FFCDB8" alt="Built with Maven"></a>
   <a href="../../compose.yaml"><img src="https://img.shields.io/badge/Docker-run-FFCDB8?style=flat-square&labelColor=17121F&logo=docker&logoColor=FFCDB8" alt="Runs in Docker"></a>
   <a href="../../.flox/env/manifest.toml"><img src="https://img.shields.io/badge/Flox-dev%20env-FFCDB8?style=flat-square&labelColor=17121F" alt="Developed and checked with Flox"></a>
@@ -116,7 +116,7 @@ This checks every part of the repository. For this service it runs the Maven bui
 To run only the tests, without the check runner, run this from this folder:
 
 ```sh
-flox activate -- bash scripts/with-postgres.sh -f src/main/resources/schema.sql mvn test -Dspring.profiles.active=test
+flox activate -- bash scripts/with-postgres.sh -f ../../database/init.sql mvn test -Dspring.profiles.active=test
 ```
 
 The hosted check this replaces ran by itself on GitHub's Ubuntu runners for every push and pull request to `main`, reported its result on the pull request, and read the `DB_USERNAME` and `DB_PASSWORD` repository secrets. This check does none of that: it runs only when you run it, on your computer, and reports nothing to GitHub.

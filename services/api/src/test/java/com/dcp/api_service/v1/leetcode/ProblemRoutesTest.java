@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Intent: a database made from schema.sql answers /problems, /problems/{slug} and /problems/random
+// Intent: a database made from database/init.sql answers /problems, /problems/{slug} and /problems/random
 // with the topics, companies and hints stored in the problems table's columns.
 @SpringBootTest
 @AutoConfigureMockMvc

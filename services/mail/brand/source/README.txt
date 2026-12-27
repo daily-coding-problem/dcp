@@ -2,7 +2,7 @@ Draws brand/banner.png and brand/banner.gif from the emails this service returns
 GET /api/v1/mail/problem/two-sum and GET /api/v1/mail/problem/random.
 
 build.js builds and runs this service, the api-service and the email-service on 127.0.0.1,
-with a throwaway PostgreSQL loaded from the api-service's schema.sql and seed.sql. It sends no mail.
+with a throwaway PostgreSQL loaded from database/init.sql and seed.sql. It sends no mail.
 Each run makes its own DCP_SERVICE_TOKEN for the services and sends it with its requests.
 
 Needs Java 22, Maven, PostgreSQL (initdb, postgres, pg_isready, createdb, psql), Node, ffmpeg, lsof

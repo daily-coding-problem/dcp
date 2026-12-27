@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // Intent: one run of the token renewal and one of the anonymized clean-up each handle every matching subscriber,
 // and the clean-up deletes the whole record of anyone anonymized more than 30 days ago, and nobody else's.
-// Needs a database made from schema.sql, given by the DB_* variables; every record here is made up.
+// Needs a database made from database/init.sql, given by the DB_* variables; every record here is made up.
 @SpringBootTest
 @AutoConfigureMockMvc
 // The test profile skips the security rules, and the test command passes it as a system property
