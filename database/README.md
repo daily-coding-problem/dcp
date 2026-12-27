@@ -16,7 +16,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/PolyForm%20Shield%201.0.0-license-FFCDB8?style=flat-square&labelColor=17121F" alt="PolyForm Shield 1.0.0 license"></a>
 </p>
 
-This is the PostgreSQL database.
+This is the PostgreSQL database. [`init.sql`](init.sql) describes its tables. The local system and the API service's tests both load it.
+
+The services must connect as the tables' owner. Visitor roles, which a hosted database can let use the tables, see no rows and can add none.
 
 ## Docker
 

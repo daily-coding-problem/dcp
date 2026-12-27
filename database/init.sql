@@ -108,7 +108,7 @@ CREATE TABLE user_seen_problems (
 );
 
 -- Create the CRON Job table
--- The jobs below start switched off, as in the api-service's schema.sql, so a new database
+-- The jobs below start switched off, so a new database
 -- sends no email and deletes no records until someone switches them on (see the README).
 CREATE TABLE cron_jobs
 (
@@ -147,7 +147,8 @@ CREATE INDEX idx_user_seen_problems_user_id ON user_seen_problems (user_id);
 CREATE INDEX idx_user_seen_problems_problem_id ON user_seen_problems (problem_id);
 CREATE INDEX idx_cron_jobs_name ON cron_jobs (name);
 
--- Enable Row Level Security on all tables
+-- Row level security with no policies: only the tables' owner, which the services connect as, reads or writes.
+-- A hosted database can grant its visitor roles the tables themselves, so this is what keeps them out.
 ALTER TABLE leetcode.problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leetcode.study_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leetcode.study_plan_problems ENABLE ROW LEVEL SECURITY;
@@ -157,15 +158,3 @@ ALTER TABLE user_study_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_study_plan_problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_seen_problems ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cron_jobs ENABLE ROW LEVEL SECURITY;
-
--- Add policies for Row Level Security
-
--- Add policies for Select
-CREATE POLICY select_problems ON leetcode.problems FOR SELECT USING (TRUE);
-CREATE POLICY select_study_plans ON leetcode.study_plans FOR SELECT USING (TRUE);
-CREATE POLICY select_study_plan_problems ON leetcode.study_plan_problems FOR SELECT USING (TRUE);
-CREATE POLICY select_cron_jobs ON cron_jobs FOR SELECT USING (TRUE);
-
--- There are no insert policies on purpose. A hosted database can grant its visitor roles these
--- tables, and row level security then still refuses their inserts. It does not apply to the
--- tables' owner, which the services connect as.

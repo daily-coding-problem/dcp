@@ -19,4 +19,4 @@ To run one part's checks alone, use its commands from `.bellows.yml`, for exampl
 - `services/mail` must keep `ENVIRONMENT: production` in `compose.yaml`: in any other environment it sends every email to one fixed address.
 - Tests in `local/behavior` use only the public API, the database, the inbox and the stand-ins, so that they can check a rewritten service. Do not call a service's private routes from them.
 - When you fix a `knownBug`, change it to `test` in the same commit.
-- `database/init.sql` and `services/api/src/main/resources/schema.sql` both describe the tables. Change them together.
+- `database/init.sql` describes the tables. The local system and every check that uses PostgreSQL load it, so do not add a copy. The importer's tests use SQLite and list the columns they need in `tools/importer/tests/conftest.py`: change those with it.

@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // Intent: the user's ask - no log line holds a subscriber's email address after a sign-up, a daily mailing or an
 // unsubscribe, because the log outlives the record that an unsubscribe anonymizes. After a repeated sign-up that goes
 // for the PostgreSQL server's own log too.
-// Needs a database made from schema.sql, given by the DB_* variables, with DB_LOG naming its server's log file;
+// Needs a database made from database/init.sql, given by the DB_* variables, with DB_LOG naming its server's log file;
 // scripts/with-postgres.sh sets them all. Every record here is made up.
 @SpringBootTest(properties = "properties.services.mail.url=http://mail.invalid")
 @AutoConfigureMockMvc

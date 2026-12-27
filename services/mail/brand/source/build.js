@@ -97,7 +97,7 @@ async function emails() {
       ['-D', data, '-p', String(dbPort), '-c', `listen_addresses=${HOST}`, '-c', 'unix_socket_directories='], { env });
     await waitUntil(() => spawnSync('pg_isready', ['-q'], { env: pg }).status === 0, 'PostgreSQL');
     execFileSync('createdb', [], { env: pg });
-    for (const file of [path.join(api, 'src/main/resources/schema.sql'), path.join(__dirname, 'seed.sql')]) {
+    for (const file of [path.join(__dirname, '../../../../database/init.sql'), path.join(__dirname, 'seed.sql')]) {
       execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', '-f', file], { env: pg, stdio: ['ignore', 'ignore', 'inherit'] });
     }
 

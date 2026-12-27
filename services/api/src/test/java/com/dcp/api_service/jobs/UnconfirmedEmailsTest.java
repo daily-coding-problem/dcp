@@ -55,7 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // Intent: the bug this fixes - an email the mail-service answered with an error may have been delivered all the same.
 // The mail-service delivers the same email once in 24 hours, so the daily job asks for that same email again within
 // them, and a lasting refusal is not asked for without end.
-// Needs a database made from schema.sql, given by the DB_* variables; every record here is made up.
+// Needs a database made from database/init.sql, given by the DB_* variables; every record here is made up.
 @SpringBootTest
 @AutoConfigureMockMvc
 // The test profile skips the security rules, and the test command passes it as a system property
@@ -133,7 +133,7 @@ class UnconfirmedEmailsTest {
 			"(SELECT id FROM leetcode.study_plans WHERE slug = ?)", PLAN);
 		jdbc.update("DELETE FROM leetcode.problems WHERE question_id IN (-21, -22)");
 		jdbc.update("DELETE FROM leetcode.study_plans WHERE slug = ?", PLAN);
-		enableDailyJob(false); // as schema.sql leaves it
+		enableDailyJob(false); // as database/init.sql leaves it
 	}
 
 	@Test

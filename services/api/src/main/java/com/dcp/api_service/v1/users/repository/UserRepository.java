@@ -52,7 +52,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	Page<User> findUsersWithExpiredTokens(LocalDateTime now, Long lastId, Pageable pageable);
 
 	// Whatever isProcessing says: a service stopped mid-batch leaves it set, which would keep the record for good.
-	// The tables that point at a user delete their rows with it (ON DELETE CASCADE in schema.sql).
+	// The tables that point at a user delete their rows with it (ON DELETE CASCADE in database/init.sql).
 	@Modifying
 	@Transactional
 	@Query("DELETE FROM User user WHERE user.isAnonymized = true AND user.anonymizedAt < :threshold")

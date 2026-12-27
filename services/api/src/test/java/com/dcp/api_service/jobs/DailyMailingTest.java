@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // Intent: the daily mailing sends to every subscriber when there is more than one, and once to each.
-// Needs a database made from schema.sql, given by the DB_* variables; every record here is made up.
+// Needs a database made from database/init.sql, given by the DB_* variables; every record here is made up.
 @SpringBootTest
 @AutoConfigureMockMvc
 // The test profile skips the security rules, and the test command passes it as a system property
