@@ -120,12 +120,13 @@ services:
       API: http://api:8080
       INBOX: http://inbox:8025
       MAIL: http://mail:8081
+      CHATGPT: http://chatgpt:8082
       TOKEN: local-only-token
       PGHOST: db
       PGDATABASE: dcp
       PGUSER: dcp
       PGPASSWORD: local-only
-    depends_on: [web, api, mail, inbox]
+    depends_on: [web, api, mail, chatgpt, inbox]
 
   # Brings in problems from LeetCode. Needs your LeetCode cookies in .env: see tools/importer/README.md.
   importer:

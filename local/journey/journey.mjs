@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { randomInt } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const { WEB, API, INBOX, MAIL, TOKEN } = process.env;
+const { WEB, API, INBOX, MAIL, CHATGPT, TOKEN } = process.env;
 const DAILY_JOB = `${API}/api/v1/jobs/cron/run/send_daily_coding_problems`;
 const authorized = { authorization: `Bearer ${TOKEN}` };
 const email = `journey-${Date.now()}@example.test`;
@@ -22,13 +22,13 @@ const post = (url, body, headers = {}) =>
 const sql = (query, value) =>
 	execFileSync('psql', ['-At', '-v', 'ON_ERROR_STOP=1', '-v', `value=${value}`], { input: query, encoding: 'utf8' }).trim();
 
-async function until(what, check, seconds) {
+async function until(what, check, seconds, pause = 250) {
 	const deadline = Date.now() + seconds * 1000;
 	for (;;) {
 		const result = await Promise.resolve().then(check).catch(() => false);
 		if (result) return result;
 		if (Date.now() > deadline) throw new Error(`gave up after ${seconds} seconds waiting for ${what}`);
-		await wait(250);
+		await wait(pause);
 	}
 }
 
@@ -47,7 +47,11 @@ const received = async () => {
 
 try {
 	await until('the API', async () => (await get(`${API}/api/v1/problems`)).ok, 120);
-	await until('the website and its sample email', async () => (await get(`${WEB}/api/sample-problem`)).ok, 120);
+	// Asked directly, because the website can answer with a sample it saved before the mail service restarted.
+	// Once a second, because the mail service limits samples to 100 in 15 minutes.
+	await until('the mail service', async () => (await get(`${MAIL}/api/v1/mail/problem/random`)).ok, 90, 1000);
+	await until('the ChatGPT service', () => get(CHATGPT), 120);
+	await until('the website', async () => (await get(`${WEB}/api/sample-problem`)).ok, 120, 1000);
 
 	expect('the website opens', (await get(WEB)).ok);
 	expect('the website shows a sample email', (await (await get(`${WEB}/api/sample-problem`)).text()).includes('<h1'));
@@ -76,6 +80,8 @@ try {
 	const second = await get(DAILY_JOB, authorized);
 	expect('no email comes after unsubscribing', second.ok && (await received()).length === 1);
 
+	// The first solution is saved. Clearing it makes the ChatGPT service write one on every run.
+	sql(`update leetcode.problems set solution = '' where slug = :'value'`, 'two-sum');
 	const solution = await post(`${MAIL}/api/v1/mail/problem/two-sum`, { premium: true, unsubscribeToken: 'x' }, authorized);
 	const solved = await solution.text();
 	expect('a solution email has highlighted code', solved.includes('two_sum') && /<span style="[^"]*color/.test(solved));
