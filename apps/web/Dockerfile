@@ -14,6 +14,10 @@ RUN pnpm install --frozen-lockfile
 # Copy all files
 COPY . .
 
+# The build writes these two into the pages. Without them it reads .env.
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+
 # Build the Next.js application
 RUN pnpm build
 
