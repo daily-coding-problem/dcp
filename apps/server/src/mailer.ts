@@ -11,7 +11,8 @@ export interface Email {
 	to: string;
 	subject: string;
 	html: string;
-	unsubscribeUrl: string;
+	/** Missing from an email to someone who is not subscribed. */
+	unsubscribeUrl?: string;
 }
 
 export type SendEmail = (email: Email) => Promise<void>;
@@ -58,7 +59,7 @@ export function createMailer(settings: Settings['mail'], request: typeof fetch =
 }
 
 /** Lets a mail app show its own unsubscribe button (RFC 8058). Mail apps accept only https here. */
-function unsubscribeHeaders(url: string): Record<string, string> {
+function unsubscribeHeaders(url = ''): Record<string, string> {
 	if (!url.startsWith('https://')) return {};
 	return { 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
 }

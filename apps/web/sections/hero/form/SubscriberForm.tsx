@@ -71,7 +71,7 @@ const SubscriberForm: React.FC<SubscriberFormProps> = ({ onSuccess, formValues }
 	return (
 		<form onSubmit={handleSubmit(onSubmit)} className="form-example">
 			<label className="font-semibold text-sm text-gray-600 block">
-				Get the emails for free, starting now, no questions asked.
+				Get the emails for free once you confirm your address.
 			</label>
 			<div className="text-xs text-red-500 my-1" style={{ minHeight: '16px' }}>
 				{errors.email ? (

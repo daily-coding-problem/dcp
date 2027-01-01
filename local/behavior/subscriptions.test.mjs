@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
-	api, failure, followUnsubscribeLink, lastEmailTo, newAddress, newPlan, newProblem, newSubscriber, planAnswers,
+	api, confirm, confirmationPath, failure, followUnsubscribeLink, lastEmailTo, newAddress, newPlan, newProblem, newSubscriber, planAnswers,
 	remember, RESEND, runDailyJob, runJob, sentRecords, sentYesterday, sql, subjectsTo, timePasses, unsubscribeToken, until, useSystem,
 } from './support.mjs';
 
@@ -14,16 +14,68 @@ const user = ({ id }) => JSON.parse(sql('select row_to_json(u) from users u wher
 const daysLeft = ({ id }) =>
 	Number(sql('select extract(epoch from unsubscribe_token_expires_at - localtimestamp) / 86400 from users where id = :id', { id }));
 
+// Intent: the daily problem goes to an address only after its owner confirms it from an email.
 describe('Signing up', () => {
-	test('a new address is subscribed, free, on the LeetCode 75 plan', async () => {
+	test('a new address gets a confirmation and no problem until it is confirmed', async () => {
+		const email = newAddress();
+		assert.equal((await signUp({ email, timezone: 'Europe/Paris' })).status, 202);
+		const id = await stored(email);
+		const path = await confirmationPath(email);
+		const page = await (await fetch(process.env.API + path)).text();
+		assert.match(page, /<form method="post">/);
+		await runDailyJob();
+		assert.equal(user({ id }).is_subscribed, false, 'opening the link must not confirm');
+		assert.deepEqual(await subjectsTo({ email }), ['Confirm your email address for Daily Coding Problem']);
+
+		assert.equal((await confirm(email)).status, 200);
+		assert.equal(user({ id }).is_subscribed, true);
+		assert.equal((await confirm(email)).status, 400);
+	});
+
+	test('a confirmed address is free, on the LeetCode 75 plan', async () => {
 		const email = newAddress();
 		assert.equal((await signUp({ email, timezone: 'Europe/Paris', isPremium: true, premium: true })).status, 202);
-		const reader = user({ id: await stored(email) });
+		const id = await stored(email);
+		assert.equal((await confirm(email)).status, 200);
+		const reader = user({ id });
 		assert.equal(reader.is_subscribed, true);
 		assert.equal(reader.is_premium, false);
 		assert.equal(reader.timezone, 'Europe/Paris');
 		assert.equal(sql(`select string_agg(p.slug, ',') from user_study_plans u join leetcode.study_plans p on p.id = u.study_plan_id
 			where user_id = :id`, { id: reader.id }), 'leetcode-75');
+	});
+
+	test('new, unconfirmed and confirmed addresses are answered alike, and repeating sends no more email', async () => {
+		const [waiting, fresh, marker] = [newAddress(), newAddress(), newAddress()];
+		await signUp({ email: waiting, timezone: 'UTC' });
+		await confirmationPath(waiting);
+		const reader = newSubscriber({ plans: [] });
+		const answers = [];
+		for (const email of [fresh, waiting, waiting, waiting, reader.email]) {
+			const response = await signUp({ email, timezone: 'UTC' });
+			answers.push([response.status, await response.text()]);
+		}
+		assert.deepEqual(new Set(answers.map(String)).size, 1);
+		await signUp({ email: marker, timezone: 'UTC' });
+		await confirmationPath(marker); // sign-ups are taken in order, so any email for the others was asked for first
+		assert.equal((await subjectsTo({ email: waiting })).length, 1);
+		assert.deepEqual(await subjectsTo(reader), []);
+		await stored(fresh);
+	});
+
+	test('a sign-up never confirmed is deleted by the clean-up job once its link has ended', async () => {
+		const [email, current] = [newAddress(), newAddress()];
+		await signUp({ email, timezone: 'UTC' });
+		await signUp({ email: current, timezone: 'UTC' });
+		const [id, kept] = [await stored(email), await stored(current)];
+		const path = await confirmationPath(email);
+		const hoursLeft = 'select extract(epoch from unsubscribe_token_expires_at - localtimestamp) / 3600 from users where id = :id';
+		assert.ok(Math.abs(sql(hoursLeft, { id }) - 24) < 0.1);
+		sql(`update users set unsubscribe_token_expires_at = localtimestamp - interval '1 minute' where id = :id`, { id });
+		assert.equal((await fetch(process.env.API + path, { method: 'POST' })).status, 400);
+		await runJob('anonymize_user_data_cleanup');
+		assert.equal(user({ id }), null);
+		assert.ok(user({ id: kept }));
 	});
 
 	test('a known address is answered like a new one and nothing about it changes', async () => {
@@ -43,6 +95,7 @@ describe('Signing up', () => {
 		const email = newAddress();
 		await signUp({ email, timezone: 'UTC' });
 		const first = { id: await stored(email) };
+		assert.equal((await confirm(email)).status, 200);
 		assert.equal((await unsubscribe(user(first).unsubscribe_token)).status, 200);
 		await signUp({ email, timezone: 'UTC' });
 		assert.notEqual(await stored(email), first.id);

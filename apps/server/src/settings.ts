@@ -39,7 +39,7 @@ export function readSettings(env: NodeJS.ProcessEnv) {
 		// Without a token nobody can prove they are the operator, so every private route is refused.
 		serviceToken: value('DCP_SERVICE_TOKEN'),
 		allowedOrigins: readOrigins(value('CORS_ALLOWED_ORIGINS')),
-		publicUrl: (production ? required('PUBLIC_URL', 'the unsubscribe links start with it') : value('PUBLIC_URL') ?? 'http://localhost:8080').replace(/\/$/, ''),
+		publicUrl: (production ? required('PUBLIC_URL', 'the links in the emails start with it') : value('PUBLIC_URL') ?? 'http://localhost:8080').replace(/\/$/, ''),
 		mail: {
 			resendKey: required('RESEND_API_KEY', 'the emails are sent with it'),
 			// Resend's shared test sender delivers only to the Resend account's own address.

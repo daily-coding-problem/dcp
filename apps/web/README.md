@@ -22,7 +22,7 @@
 
 The Daily Coding Problem website: a twelve-week curriculum, a sample problem, answers to common questions and a sign-up form for the daily problem emails.
 
-An application whose goal is to provide a platform for users to solve daily coding problems and improve their problem-solving skills. Users sign up by providing their email address and DCP will send them a daily coding problem to solve. If the user would like solutions to their past problems, they can upgrade to a _premium_ account.
+An application whose goal is to provide a platform for users to solve daily coding problems and improve their problem-solving skills. Users sign up by providing their email address, confirm it from an email, and DCP will send them a daily coding problem to solve. If the user would like solutions to their past problems, they can upgrade to a _premium_ account.
 
 ## Table of Contents
 

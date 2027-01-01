@@ -56,7 +56,7 @@ CREATE TABLE users
     unsubscribed_at TIMESTAMP,
     is_anonymized BOOLEAN DEFAULT FALSE,
     anonymized_at TIMESTAMP,
-    unsubscribe_token VARCHAR(255),
+    unsubscribe_token VARCHAR(255), -- Until the address is confirmed, the confirmation link's, which starts with 'confirm-'
     unsubscribe_token_expires_at TIMESTAMP,
     is_processing BOOLEAN DEFAULT FALSE, -- For processing user data in a distributed system
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -128,7 +128,7 @@ INSERT INTO cron_jobs (name, description, schedule, enabled, last_run_at, next_r
 VALUES ('Handle Expired Tokens', 'Handle expired unsubscribe tokens', '0 0 0 * * ?', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO cron_jobs (name, description, schedule, enabled, last_run_at, next_run_at)
-VALUES ('Anonymize User Data Clean Up', 'Delete user records anonymized more than 30 days ago', '0 0 0 * * ?', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+VALUES ('Anonymize User Data Clean Up', 'Delete user records anonymized more than 30 days ago, and sign-ups never confirmed', '0 0 0 * * ?', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- Indexes for faster lookups on frequently queried columns
 CREATE INDEX idx_problems_question_id ON leetcode.problems (question_id);

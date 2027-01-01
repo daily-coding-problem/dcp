@@ -2,7 +2,7 @@
 
 # Daily Coding Problem
 
-Sign up with an email address and get one coding interview problem a day. This repository holds the whole system: the website, the server that writes and sends the emails, the database and the tool that imports problems.
+Sign up with an email address, confirm it from the email that arrives, and get one coding interview problem a day. This repository holds the whole system: the website, the server that writes and sends the emails, the database and the tool that imports problems.
 
 ## Run it on your computer
 
@@ -26,7 +26,7 @@ If one of those ports is taken, choose another with `WEB_PORT`, `INBOX_PORT`, `A
 
 Nothing leaves your computer. Small stand-ins in [`local/standins`](local/standins/server.js) answer in place of Resend, OpenAI and ZeroBounce, so no real email is sent and nothing is charged. To see a refused sign-up, use an address that starts with `bad`.
 
-Sign up on the website, then send the day's emails:
+Sign up on the website, press the button behind the link in the [local inbox](http://localhost:8025), then send the day's emails:
 
 ```sh
 curl -H "Authorization: Bearer local-only-token" http://localhost:8080/api/v1/jobs/cron/run/send_daily_coding_problems
@@ -40,19 +40,19 @@ Logging in does not work locally yet, because Supabase has no stand-in.
 
 ## Test it
 
-One command follows a new subscriber through the running system in 15 steps, from sign-up to the daily email to unsubscribing. It starts whatever is not running:
+One command follows a new subscriber through the running system in 17 steps, from sign-up and confirmation to the daily email to unsubscribing. It starts whatever is not running:
 
 ```sh
 docker compose run --build --rm journey
 ```
 
-A second command tests the rules one by one: who gets which problem, solutions, failed sends, unsubscribing and access.
+A second command tests the rules one by one: confirmation, who gets which problem, solutions, failed sends, unsubscribing and access.
 
 ```sh
 docker compose run --build --rm behavior
 ```
 
-The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago are deleted. The tests remove only what they add.
+The tests run the three jobs many times on your local system, so anyone you signed up there can receive their whole study plan, and local records erased over 30 days ago, and sign-ups left unconfirmed for over a day, are deleted. The tests remove only what they add.
 
 After changing the website or the server, run `docker compose up --build -d` first so the tests use your change.
 

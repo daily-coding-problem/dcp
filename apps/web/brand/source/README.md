@@ -5,8 +5,8 @@ each time, with its sign-up form used once.
 
 `build.js` starts a throwaway PostgreSQL loaded with the database's `init.sql` and the one problem
 in `sample-problem.sql`, the server in `apps/server` and a production build of this website, all on 127.0.0.1. It stops them and deletes the database afterwards, also
-when you interrupt it. Every setting is a made-up value, no mail is sent, and
-`zerobounce-stand-in.js` answers the email check in place of the paid ZeroBounce service.
+when you interrupt it. Every setting is a made-up value, and `stand-ins.js`
+answers in place of the paid ZeroBounce service and of Resend, so no mail is sent.
 
 It needs [Flox](https://flox.dev) (the Node.js and pnpm that build both), PostgreSQL
 (`initdb`, `postgres`, `createdb`, `psql`), Node.js 22.12 or newer to run the script itself, ffmpeg,

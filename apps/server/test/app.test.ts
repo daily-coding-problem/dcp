@@ -9,7 +9,11 @@ afterEach(() => mock.restoreAll());
 const problem = { id: 1, title: 'Two Sum', slug: 'two-sum', solution: 'The paid answer' } as Problem;
 const authorization = 'Bearer secret';
 
-function app({ serviceToken = 'secret', preview = async (): Promise<string | undefined> => '<h1>Two Sum</h1>' } = {}) {
+function app({
+	serviceToken = 'secret',
+	preview = async (): Promise<string | undefined> => '<h1>Two Sum</h1>',
+	confirm = async (token: string) => token === 'good',
+} = {}) {
 	const signUps: string[] = [];
 	const found = async () => problem;
 	const problems = { all: async () => [problem], bySlug: found, random: found, create: found, update: found, plans: async () => [] };
@@ -17,7 +21,7 @@ function app({ serviceToken = 'secret', preview = async (): Promise<string | und
 		serviceToken,
 		allowedOrigins: '*',
 		problems: problems as unknown as Problems,
-		subscribers: { unsubscribe: async (token) => token === 'good' },
+		subscribers: { confirm, unsubscribe: async (token) => token === 'good' },
 		signUps: { add: (email) => void signUps.push(email) },
 		dailyEmail: { preview },
 		jobs: { runByHand: async (name) => name === 'known' },
@@ -83,6 +87,20 @@ test('opening the unsubscribe link asks first, and the button unsubscribes', asy
 	assert.equal((await call('/subscriptions/unsubscribe?token=good', { method: 'POST' })).status, 200);
 	assert.equal((await call('/subscriptions/unsubscribe?token=bad', { method: 'POST' })).status, 400);
 	assert.equal((await call('/subscriptions/unsubscribe', { method: 'POST' })).status, 400);
+});
+
+// Intent: mail scanners open links, so only the page's button confirms a sign-up.
+test('opening the confirmation link asks first, and the button confirms', async () => {
+	const confirmed: string[] = [];
+	const { call } = app({ confirm: async (token) => Boolean(confirmed.push(token)) && token === 'good' });
+	const page = await (await call('/subscriptions/confirm?token=good')).text();
+	assert.match(page, /<form method="post">/);
+	assert.doesNotMatch(page, /good/);
+	assert.deepEqual(confirmed, []);
+	assert.equal((await call('/subscriptions/confirm?token=good', { method: 'POST' })).status, 200);
+	assert.equal((await call('/subscriptions/confirm?token=bad', { method: 'POST' })).status, 400);
+	assert.equal((await call('/subscriptions/confirm', { method: 'POST' })).status, 400);
+	assert.deepEqual(confirmed, ['good', 'bad']);
 });
 
 test('many requests for a sample draw one email, and a failed one is not kept', async () => {

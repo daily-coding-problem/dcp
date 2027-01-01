@@ -77,7 +77,7 @@ export const sentYesterday = (subscriber, problem) =>
 		{ user: subscriber.id, problem: problem.id },
 	);
 
-/** Stores a subscriber as a sign-up does, on the given plans. */
+/** Stores someone who has confirmed, on the given plans. */
 export function newSubscriber({ plans, premium = false, linkExpires = '90 days' }) {
 	const email = newAddress();
 	const token = `token-${email}`;
@@ -122,6 +122,18 @@ export async function lastEmailTo({ email }) {
 	if (!message) throw new Error(`no email to ${email}`);
 	return (await (await fetch(`${INBOX}/api/v1/message/${message.ID}`)).json()).HTML;
 }
+
+const confirmLink = (html) => new URL(/href="([^"]*subscriptions\/confirm[^"]*)"/.exec(html)[1].replaceAll('&amp;', '&'));
+
+/** Waits for the confirmation email, and answers with its link's path under the API. */
+export async function confirmationPath(email) {
+	const html = await until(`a confirmation email to ${email}`, () => lastEmailTo({ email }));
+	const { pathname, search } = confirmLink(html);
+	return pathname + search;
+}
+
+/** Presses the button behind the confirmation email's link. */
+export const confirm = async (email) => fetch(API + (await confirmationPath(email)), { method: 'POST' });
 
 const unsubscribeLink = (html) => new URL(/href="([^"]*unsubscribe[^"]*)"/.exec(html)[1].replaceAll('&amp;', '&'));
 export const unsubscribeToken = (html) => unsubscribeLink(html).searchParams.get('token');

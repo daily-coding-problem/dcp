@@ -7,7 +7,7 @@ The whole Daily Coding Problem system. [README.md](README.md) lists the folders 
 There are no hosted workflows. Do not add `.github/workflows`. Before each push, after committing:
 
 1. `bellows verify --repository daily-coding-problem/dcp --base origin/main --profile local` runs every part's own tests in the Flox environment in `.flox/`.
-2. `docker compose up --build -d` and then `docker compose run --build --rm journey` runs the 15-step test of the whole system.
+2. `docker compose up --build -d` and then `docker compose run --build --rm journey` runs the 17-step test of the whole system.
 3. `docker compose run --build --rm behavior` tests the rules one by one. Bellows runs neither this nor the journey.
 
 To run one part's checks alone, use its commands from `.bellows.yml`, for example `flox activate -- bash scripts/in.sh apps/server pnpm test`.
