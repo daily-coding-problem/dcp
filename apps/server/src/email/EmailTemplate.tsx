@@ -7,7 +7,7 @@ import { colors, fonts } from './theme.js';
 const LOGO = 'https://raw.githubusercontent.com/daily-coding-problem/.github/main/assets/brand/avatar.png';
 
 // Only improves phones: a mail app that ignores it shows the same email with wider sides
-const PHONE_STYLES =
+export const PHONE_STYLES =
 	'@media (max-width:480px){.side{padding-left:20px!important;padding-right:20px!important}.button{display:block!important;text-align:center!important}.code{font-size:12px!important;line-height:19px!important}}';
 
 interface EmailProps {
@@ -48,7 +48,7 @@ export const EmailTemplate = ({ problem, solution, unsubscribeUrl }: EmailProps)
 	);
 };
 
-const Header = () => (
+export const Header = () => (
 	<Section>
 		<Row>
 			<Column className="side" style={{ padding: '28px 40px 0' }}>

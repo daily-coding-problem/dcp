@@ -9,24 +9,63 @@ const NEW_TOKEN = `replace(gen_random_uuid()::text || gen_random_uuid()::text, '
 // in Canada (CASL).
 const TOKEN_EXPIRY = `localtimestamp + interval '90 days'`;
 
+// Until the owner of an address confirms it, its record is not subscribed and its token is the confirmation link's, marked
+// by this start. The mark tells it apart from every other record that is not subscribed, which no job here may delete.
+const UNCONFIRMED_MARK = 'confirm-';
+const UNCONFIRMED = `not is_subscribed and not is_anonymized and starts_with(unsubscribe_token, '${UNCONFIRMED_MARK}')`;
+const CONFIRMATION_TOKEN = `'${UNCONFIRMED_MARK}' || ${NEW_TOKEN}`;
+// Also how long an address gets no second confirmation email, however often it is signed up.
+export const CONFIRMATION_HOURS = 24;
+const CONFIRMATION_EXPIRY = `localtimestamp + interval '${CONFIRMATION_HOURS} hours'`;
+
+/** A confirmation email that is due. */
+export interface Unconfirmed {
+	email: string;
+	token: string;
+}
+
 export class Subscribers {
 	constructor(private readonly database: Database) {}
 
-	/** Stores a new address, on the default plan. Does nothing for one that is already stored, in whatever capitals. */
-	async signUp(address: string, timezone: string | null): Promise<void> {
+	/**
+	 * Stores a new address, not yet subscribed, and returns the confirmation to email to it. Nothing for an address that is
+	 * subscribed, or whose last confirmation link still works, in whatever capitals.
+	 */
+	async signUp(address: string, timezone: string | null): Promise<Unconfirmed | undefined> {
 		const email = address.trim().toLowerCase();
-		await transaction(this.database, async (client) => {
-			// Skips a known address instead of failing on it: PostgreSQL writes the address of a refused row to its own
-			// log, where it outlives an unsubscribe.
+		const renewed = await this.database.query<Unconfirmed>(
+			`update users set timezone = $2, unsubscribe_token = ${CONFIRMATION_TOKEN},
+				unsubscribe_token_expires_at = ${CONFIRMATION_EXPIRY}, updated_at = localtimestamp
+			where lower(email) = $1::text and ${UNCONFIRMED} and unsubscribe_token_expires_at <= localtimestamp
+			returning email, unsubscribe_token as token`,
+			[email, timezone],
+		);
+		if (renewed.rows[0]) return renewed.rows[0];
+
+		// Skips a known address instead of failing on it: PostgreSQL writes the address of a refused row to its own log,
+		// where it outlives an unsubscribe.
+		const { rows } = await this.database.query<Unconfirmed>(
+			`insert into users (email, timezone, is_subscribed, unsubscribe_token, unsubscribe_token_expires_at)
+			select $1::text, $2, false, ${CONFIRMATION_TOKEN}, ${CONFIRMATION_EXPIRY}
+			where not exists (select from users where lower(email) = $1::text)
+			on conflict (email) do nothing returning email, unsubscribe_token as token`,
+			[email, timezone],
+		);
+		return rows[0];
+	}
+
+	/** Subscribes the address a confirmation link was sent to, on the default plan. False when the link does not work. */
+	async confirm(token: string): Promise<boolean> {
+		return transaction(this.database, async (client) => {
 			const { rows } = await client.query<{ id: number }>(
-				`insert into users (email, timezone, is_subscribed, unsubscribe_token, unsubscribe_token_expires_at)
-				select $1::text, $2, true, ${NEW_TOKEN}, ${TOKEN_EXPIRY}
-				where not exists (select from users where lower(email) = $1::text)
-				on conflict (email) do nothing returning id`,
-				[email, timezone],
+				`update users set is_subscribed = true, unsubscribe_token = ${NEW_TOKEN},
+					unsubscribe_token_expires_at = ${TOKEN_EXPIRY}, updated_at = localtimestamp
+				where unsubscribe_token = $1 and ${UNCONFIRMED} and unsubscribe_token_expires_at > localtimestamp
+				returning id`,
+				[token],
 			);
 			const user = rows[0];
-			if (!user) return;
+			if (!user) return false;
 
 			// The importer fills this plan in when it first imports it.
 			await client.query('insert into leetcode.study_plans (slug, name) values ($1, $2) on conflict (slug) do nothing', [
@@ -39,7 +78,13 @@ export class Subscribers {
 					[user.id, DEFAULT_PLAN.slug],
 				);
 			}
+			return true;
 		});
+	}
+
+	/** Forgets a sign-up whose confirmation email could not be sent, so that signing up again sends one. */
+	async forgetUnconfirmed(token: string): Promise<void> {
+		await this.database.query(`delete from users where unsubscribe_token = $1 and ${UNCONFIRMED}`, [token]);
 	}
 
 	/**
@@ -82,7 +127,15 @@ export class Subscribers {
 	async renewExpiredTokens(): Promise<number> {
 		const { rowCount } = await this.database.query(
 			`update users set unsubscribe_token = ${NEW_TOKEN}, unsubscribe_token_expires_at = ${TOKEN_EXPIRY}
-			where unsubscribe_token_expires_at < localtimestamp and not is_anonymized`,
+			where unsubscribe_token_expires_at < localtimestamp and not is_anonymized
+				and not starts_with(coalesce(unsubscribe_token, ''), '${UNCONFIRMED_MARK}')`,
+		);
+		return rowCount ?? 0;
+	}
+
+	async deleteUnconfirmed(): Promise<number> {
+		const { rowCount } = await this.database.query(
+			`delete from users where ${UNCONFIRMED} and unsubscribe_token_expires_at <= localtimestamp`,
 		);
 		return rowCount ?? 0;
 	}

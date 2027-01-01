@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createAsk } from './ai.js';
 import { createApp } from './app.js';
+import { ConfirmationEmails } from './confirmation-emails.js';
 import { DailyEmail } from './daily-email.js';
 import { openDatabase } from './database.js';
 import { Jobs } from './jobs.js';
@@ -16,13 +17,18 @@ const settings = readSettings(process.env);
 const database = openDatabase(settings.database);
 const problems = new Problems(database);
 const subscribers = new Subscribers(database);
-const signUps = new SignUpQueue((email, timezone) => subscribers.signUp(email, timezone));
+const send = createMailer(settings.mail);
+const confirmations = new ConfirmationEmails(subscribers, send, settings.publicUrl);
+const signUps = new SignUpQueue(async (email, timezone) => {
+	const unconfirmed = await subscribers.signUp(email, timezone);
+	if (unconfirmed) confirmations.send(unconfirmed);
+});
 const dailyEmail = new DailyEmail({
 	database,
 	problems,
 	subscribers,
 	ask: createAsk(settings.ai),
-	send: createMailer(settings.mail),
+	send,
 	publicUrl: settings.publicUrl,
 });
 const jobs = new Jobs(database, dailyEmail, subscribers);
@@ -37,7 +43,7 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 		log('Stopping.');
 		scheduled.forEach((job) => job.stop());
 		server.close();
-		await Promise.race([Promise.all([signUps.drained(), dailyEmail.stop()]), wait(8000)]);
+		await Promise.race([Promise.all([signUps.drained().then(() => confirmations.drained()), dailyEmail.stop()]), wait(8000)]);
 		process.exit(0);
 	});
 }

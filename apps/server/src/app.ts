@@ -6,6 +6,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import pg from 'pg';
 import type { DailyEmail } from './daily-email.js';
 import type { JobRunner } from './jobs.js';
+import { CONFIRMED_PAGE, CONFIRM_PAGE, LINK_EXPIRED_PAGE } from './confirm-page.js';
 import { log, reason } from './log.js';
 import type { Problem, Problems, StudyPlan } from './problems.js';
 import type { SignUpQueue } from './sign-up-queue.js';
@@ -21,7 +22,7 @@ interface Parts {
 	serviceToken: string | undefined;
 	allowedOrigins: string | string[];
 	problems: Problems;
-	subscribers: Pick<Subscribers, 'unsubscribe'>;
+	subscribers: Pick<Subscribers, 'confirm' | 'unsubscribe'>;
 	signUps: Pick<SignUpQueue, 'add'>;
 	dailyEmail: Pick<DailyEmail, 'preview'>;
 	jobs: JobRunner;
@@ -64,6 +65,11 @@ export function createApp({ serviceToken, allowedOrigins, problems, subscribers,
 		// Every outcome answers alike, and as fast: any difference tells a stranger whether an address is on the list.
 		signUps.add(email, typeof timezone === 'string' ? timezone : null);
 		return c.text('Subscription request received.', 202);
+	});
+	app.get('/api/v1/subscriptions/confirm', (c) => c.html(CONFIRM_PAGE));
+	app.post('/api/v1/subscriptions/confirm', async (c) => {
+		const token = c.req.query('token');
+		return token && (await subscribers.confirm(token)) ? c.html(CONFIRMED_PAGE) : c.html(LINK_EXPIRED_PAGE, 400);
 	});
 	app.get('/api/v1/subscriptions/unsubscribe', (c) => c.html(UNSUBSCRIBE_PAGE));
 	app.post('/api/v1/subscriptions/unsubscribe', async (c) => {

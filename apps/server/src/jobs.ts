@@ -32,7 +32,10 @@ export class Jobs {
 			},
 			anonymize_user_data_cleanup: {
 				name: 'Anonymize User Data Clean Up',
-				run: async () => log(`Deleted ${await subscribers.deleteErased()} records that were erased over 30 days ago.`),
+				run: async () => {
+					log(`Deleted ${await subscribers.deleteErased()} records that were erased over 30 days ago.`);
+					log(`Deleted ${await subscribers.deleteUnconfirmed()} sign-ups that were never confirmed.`);
+				},
 			},
 		};
 	}

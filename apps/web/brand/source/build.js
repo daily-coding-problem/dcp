@@ -359,19 +359,20 @@ async function draw(browser, { still, views }, address) {
       execFileSync('psql', ['-q', '-v', 'ON_ERROR_STOP=1', '-f', file], { env: pg, stdio: ['ignore', 'ignore', 'inherit'] });
     }
 
-    start('server', process.execPath, ['dist/src/main.js'], {
+    const standIns = path.join(__dirname, 'stand-ins.js');
+    start('server', process.execPath, ['--require', standIns, 'dist/src/main.js'], {
       cwd: path.join(work, 'server'),
       env: {
         ...env, HOST, PORT: String(apiPort),
         DB_HOST: HOST, DB_PORT: String(dbPort), DB_NAME: 'banner', DB_USERNAME: 'banner', DB_PASSWORD: 'banner',
-        // Both only have to exist for the server to start. Nothing here sends mail.
+        // Both only have to exist for the server to start. The stand-in takes the confirmation email.
         RESEND_API_KEY: 'none', DEFAULT_TO_MAIL_ID: 'none', AI_PROVIDER: 'fake',
       },
     });
     const node = execFileSync(...inFlox('node', '-p', 'process.execPath'), { env, encoding: 'utf8' }).trim();
     start('website', node, ['node_modules/next/dist/bin/next', 'start', '-H', HOST, '-p', String(sitePort)], {
       cwd: path.join(work, 'site'),
-      env: { ...siteEnv, NODE_OPTIONS: `--require ${JSON.stringify(path.join(__dirname, 'zerobounce-stand-in.js'))}` },
+      env: { ...siteEnv, NODE_OPTIONS: `--require ${JSON.stringify(standIns)}` },
     });
     await Promise.all([apiPort, sitePort].map(listening));
 

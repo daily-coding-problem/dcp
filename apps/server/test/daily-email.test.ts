@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, beforeEach, describe, mock, test } from 'node:test';
 import { connect, createServer, type AddressInfo, type Socket } from 'node:net';
+import { ConfirmationEmails } from '../src/confirmation-emails.js';
 import { DailyEmail } from '../src/daily-email.js';
 import { transaction } from '../src/database.js';
 import { Jobs } from '../src/jobs.js';
@@ -71,7 +72,8 @@ function dailyEmail() {
 }
 
 async function subscriber(count: number, { premium = false } = {}) {
-	await subscribers.signUp(`reader${Math.random()}@example.test`, 'UTC');
+	const unconfirmed = await subscribers.signUp(`reader${Math.random()}@example.test`, 'UTC');
+	assert.ok(await subscribers.confirm(unconfirmed!.token));
 	const { rows } = await database.query('update users set is_premium = $1 where id = (select max(id) from users) returning id', [premium]);
 	for (let n = 1; n <= count; n += 1) {
 		await database.query(
@@ -160,7 +162,7 @@ describe('Emails that are not confirmed', () => {
 		await subscriber(1);
 		system.failing = true;
 		await system.mailing.run();
-		const token = new URL(system.asked[0]!.unsubscribeUrl).searchParams.get('token')!;
+		const token = new URL(system.asked[0]!.unsubscribeUrl!).searchParams.get('token')!;
 		assert.ok(await subscribers.unsubscribe(token));
 		await system.nextRound();
 		assert.equal(system.asked.length, 1);
@@ -269,6 +271,93 @@ test('a connection lost during a sign-up fails that sign-up and nothing else', a
 	await new Promise((resolve) => setTimeout(resolve, 100));
 	proxy.close();
 	await through.end();
+});
+
+// Intent: the daily problem goes to an address only after its owner confirms it from an email.
+describe('A sign-up', () => {
+	const address = 'Ada.Madeup@example.test';
+	const stored = async () => (await database.query('select * from users order by id')).rows;
+	/** Moves every confirmation link's end into the past, as if that much time went by. */
+	const linksAge = (time: string) =>
+		database.query('update users set unsubscribe_token_expires_at = unsubscribe_token_expires_at - $1::interval', [time]);
+
+	test('is not mailed until it is confirmed, and its link works once', async () => {
+		const system = dailyEmail();
+		const unconfirmed = (await subscribers.signUp(address, 'UTC'))!;
+		assert.equal(unconfirmed.email, 'ada.madeup@example.test');
+		await system.mailing.run();
+		assert.equal(system.asked.length, 0);
+		assert.equal((await stored())[0].is_subscribed, false);
+
+		assert.equal(await subscribers.confirm(unconfirmed.token), true);
+		assert.equal((await stored())[0].is_subscribed, true);
+		assert.equal(await subscribers.confirm(unconfirmed.token), false);
+		const plans = await database.query('select s.slug from user_study_plans p join leetcode.study_plans s on s.id = p.study_plan_id');
+		assert.deepEqual(plans.rows, [{ slug: 'leetcode-75' }]);
+	});
+
+	test('is sent one confirmation a day, however often it is repeated, and none once confirmed', async () => {
+		const first = (await subscribers.signUp(address, 'UTC'))!;
+		for (let i = 0; i < 5; i += 1) assert.equal(await subscribers.signUp(address.toUpperCase(), 'UTC'), undefined);
+		await linksAge('23 hours');
+		assert.equal(await subscribers.signUp(address, 'UTC'), undefined);
+
+		await linksAge('1 hour');
+		assert.equal(await subscribers.confirm(first.token), false, 'the link works for 24 hours');
+		const second = (await subscribers.signUp(address, 'Asia/Tokyo'))!;
+		assert.notEqual(second.token, first.token);
+		assert.equal((await stored()).length, 1);
+		assert.equal((await stored())[0].timezone, 'Asia/Tokyo');
+
+		assert.equal(await subscribers.confirm(second.token), true);
+		await linksAge('100 days');
+		assert.equal(await subscribers.signUp(address, 'UTC'), undefined);
+	});
+
+	test('keeps its link through the token job, and only it is deleted once the link has ended', async () => {
+		await subscriber(0);
+		await database.query(`update users set unsubscribe_token_expires_at = localtimestamp - interval '2 days'`);
+		// Stored before sign-ups were confirmed: not subscribed, and never asked to confirm.
+		await database.query(`insert into users (email, is_subscribed, unsubscribe_token, unsubscribe_token_expires_at)
+			values ('old@example.test', false, null, null), ('older@example.test', false, 'abc', localtimestamp - interval '1 year')`);
+		await subscribers.signUp('waiting@example.test', 'UTC');
+		await subscribers.signUp('forgotten@example.test', 'UTC');
+		await database.query(`update users set unsubscribe_token_expires_at = localtimestamp - interval '1 minute' where email = 'forgotten@example.test'`);
+		const links = async () => (await database.query(`select unsubscribe_token from users where email = 'forgotten@example.test'`)).rows;
+		const before = await links();
+		await new Jobs(database, dailyEmail().mailing, subscribers).runByHand('generate_unsubscribe_token');
+		assert.deepEqual(await links(), before);
+
+		await new Jobs(database, dailyEmail().mailing, subscribers).runByHand('anonymize_user_data_cleanup');
+		const left = (await stored()).map(({ email }) => email);
+		assert.equal(left.length, 4);
+		assert.ok(!left.includes('forgotten@example.test'));
+	});
+
+	test('is sent a link that confirms it, without an unsubscribe link', async () => {
+		const asked: Email[] = [];
+		const confirmations = new ConfirmationEmails(subscribers, async (email) => void asked.push(email), 'https://api.example.test');
+		confirmations.send((await subscribers.signUp(address, 'UTC'))!);
+		await confirmations.drained();
+		assert.equal(asked[0]!.to, 'ada.madeup@example.test');
+		assert.equal(asked[0]!.unsubscribeUrl, undefined);
+		const link = new URL(/href="(https:\/\/api\.example\.test\/api\/v1\/subscriptions\/confirm\?token=[^"]+)"/.exec(asked[0]!.html)![1]!);
+		assert.equal(await subscribers.confirm(link.searchParams.get('token')!), true);
+	});
+
+	test('whose email could not be sent is forgotten, so that signing up again sends one', async () => {
+		const confirmations = new ConfirmationEmails(
+			subscribers,
+			async () => {
+				throw new Error('Resend answered 500');
+			},
+			'https://api.example.test',
+		);
+		confirmations.send((await subscribers.signUp(address, 'UTC'))!);
+		await confirmations.drained();
+		assert.deepEqual(await stored(), []);
+		assert.ok(await subscribers.signUp(address, 'UTC'));
+	});
 });
 
 describe('Jobs', () => {

@@ -20,8 +20,9 @@ const SuccessModal: React.FC<SuccessModalProps> = ({ onClose }) => (
 					</svg>
 				</div>
 				<p className="my-2 text-md">
-					Your daily problems will arrive by email.{' '}
-					<strong>If you do not see one</strong> in your inbox please check
+					If you are not subscribed yet, we have emailed you a link. Confirm your address there and your
+					daily problems start.{' '}
+					<strong>If you do not see it</strong> in your inbox please check
 					your spam folder as well as any other tabs such as promotions or updates.
 				</p>
 				<button onClick={onClose} className="w-full rounded-md bg-indigo-600 px-2.5 py-1.5 text-md font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">

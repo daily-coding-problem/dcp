@@ -10,6 +10,12 @@ The [main README](../../README.md#run-it-on-your-computer) starts it with everyt
 docker compose up --build -d api
 ```
 
+## Sign-up and confirmation
+
+A new address gets no problems until its owner confirms it. The sign-up is stored as not subscribed and gets one email with a link. The link opens a page, and only its button confirms, because mail scanners open links.
+
+The link works for 24 hours, and until it ends, signing the address up again sends nothing. Afterwards, `anonymize_user_data_cleanup` deletes the sign-up. Every sign-up is answered alike, so nobody can tell whether an address is on the list.
+
 ## Choose who writes the solutions
 
 Premium subscribers get a solution a day after each problem. It is written once by an AI and then stored for everyone. `AI_PROVIDER` says which one:
@@ -32,7 +38,7 @@ The server checks these when it starts, and stops with the name of one that is m
 | :--- | :--- |
 | `ENVIRONMENT` | `production` mails the subscribers. Anything else sends every email to `DEFAULT_TO_MAIL_ID` instead |
 | `DEFAULT_TO_MAIL_ID` | Required outside production |
-| `PUBLIC_URL` | Where the server is reached from outside. Unsubscribe links start with it. Required in production. Mail apps show their own unsubscribe button only when it starts with `https` |
+| `PUBLIC_URL` | Where the server is reached from outside. Confirmation and unsubscribe links start with it. Required in production. Mail apps show their own unsubscribe button only when it starts with `https` |
 | `RESEND_API_KEY` | Sends the emails. Always required |
 | `DEFAULT_FROM_MAIL_ID` | The sender, on a [domain verified at Resend](https://resend.com/domains): it refuses every email from another. Required in production |
 | `DCP_SERVICE_TOKEN` | Lets a caller run jobs, change problems and see solutions. Without it nobody can. Use a long random value, such as the output of `openssl rand -hex 32`, and never commit it |
@@ -53,7 +59,7 @@ curl -H "Authorization: Bearer $DCP_SERVICE_TOKEN" http://localhost:8080/api/v1/
 | :--- | :--- |
 | `send_daily_coding_problems` | Sends each subscriber at most one email a day. Asks again for unconfirmed ones 1, 3, 7 and 15 hours later, as long as the server keeps running. After a restart, run it by hand to reach those who are missing |
 | `generate_unsubscribe_token` | Renews expired unsubscribe links |
-| `anonymize_user_data_cleanup` | Deletes records that were erased over 30 days ago |
+| `anonymize_user_data_cleanup` | Deletes records that were erased over 30 days ago, and sign-ups whose confirmation link has ended. Switch it on, or unconfirmed addresses stay stored |
 
 ## Test it
 
